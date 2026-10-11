@@ -1,7 +1,7 @@
 package com.example.resqplug.model.engine
 import android.graphics.Color
 import android.util.Log
-import com.example.resqplug.hardware.ResQPlugHardwareBridge
+import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.MeshNode
 import com.example.resqplug.model.data.Priority
@@ -84,7 +84,7 @@ class MeshEngine(private val onTick: () -> Unit) {
 
         stop() // Clean up existing listeners if re-starting
 
-        ResQPlugHardwareBridge.addPacketListener(radioPacketListener)
+        HardwareBridge.addPacketListener(radioPacketListener)
         listenToActiveDevices()
         listenToMeshMessages()
         listenToSosIncidents()
@@ -93,7 +93,7 @@ class MeshEngine(private val onTick: () -> Unit) {
     }
 
     fun stop() {
-        ResQPlugHardwareBridge.removePacketListener(radioPacketListener)
+        HardwareBridge.removePacketListener(radioPacketListener)
         devicesListener?.remove()
         devicesListener = null
         messagesListener?.remove()
@@ -542,13 +542,13 @@ class MeshEngine(private val onTick: () -> Unit) {
         messages.add(localMsg)
         onTick()
 
-        // 0. Format and transmit over live LoRa radio via ResQPlugHardwareBridge
+        // 0. Format and transmit over live LoRa radio via HardwareBridge
         val loraPacket = if (priority == Priority.SOS) {
             "[SOS:$msgId|${userNode.id}|$senderDisplayName|1|$text]"
         } else {
             "[MSG:$msgId|${userNode.id}|$senderDisplayName|${priority.name}|1|$text]"
         }
-        ResQPlugHardwareBridge.sendLoraPacket(loraPacket)
+        HardwareBridge.sendLoraPacket(loraPacket)
 
         // 1. Write to Firestore mesh_messages
         val messageDoc = hashMapOf(

@@ -3,7 +3,7 @@ package com.example.resqplug.activity7
 import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.util.Log
-import com.example.resqplug.bluetooth.BluetoothRadioHelper
+import com.example.resqplug.model.transport.BluetoothTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,7 +21,7 @@ object HardwareSessionManager {
 
     private const val TAG = "HardwareSessionManager"
 
-    private var bluetoothHelper: BluetoothRadioHelper? = null
+    private var bluetoothHelper: BluetoothTransport? = null
     var activeTransport: String = "SIMULATION" // "BLUETOOTH", "USB_OTG", "SIMULATION"
     var connectedDeviceName: String = "VIRTUAL_ESP32"
 
@@ -29,9 +29,9 @@ object HardwareSessionManager {
     private var telemetryListener: ((String) -> Unit)? = null
     private var disconnectListener: (() -> Unit)? = null
 
-    fun getBluetoothHelper(context: Context): BluetoothRadioHelper {
+    fun getBluetoothHelper(context: Context): BluetoothTransport {
         if (bluetoothHelper == null) {
-            bluetoothHelper = BluetoothRadioHelper(context.applicationContext)
+            bluetoothHelper = BluetoothTransport(context.applicationContext)
         }
         return bluetoothHelper!!
     }
@@ -56,7 +56,7 @@ object HardwareSessionManager {
         }
     }
 
-    fun setSimulationMode() {
+    fun setTestOverrideMode() {
         disconnect()
         activeTransport = "SIMULATION"
         connectedDeviceName = "VIRTUAL_ESP32"

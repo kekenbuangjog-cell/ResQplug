@@ -1,5 +1,4 @@
-package com.example.resqplug.usb
-
+package com.example.resqplug.model.transport
 import android.content.Context
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice

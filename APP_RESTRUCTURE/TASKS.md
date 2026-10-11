@@ -115,30 +115,55 @@ in a later phase.
 
 # Phase 2 — Transport, and one honest fix
 
-- [ ] **2.1** Move `hardware/ResQPlugHardwareBridge.kt` → `model/transport/HardwareBridge.kt`
+- [x] **2.1** Move `hardware/ResQPlugHardwareBridge.kt` → `model/transport/HardwareBridge.kt`
       - Rename class `ResQPlugHardwareBridge` → `HardwareBridge`
       - **Verify:** compiles
-- [ ] **2.2** Move `bluetooth/BluetoothRadioHelper.kt` → `model/transport/BluetoothTransport.kt`
+- [x] **2.2** Move `bluetooth/BluetoothRadioHelper.kt` → `model/transport/BluetoothTransport.kt`
       - Rename class accordingly
       - **Verify:** compiles; Bluetooth still connects
-- [ ] **2.3** Move `usb/UsbDeviceHelper.kt` and `UsbConnectionReceiver.kt` → `model/transport/`
+- [x] **2.3** Move `usb/UsbDeviceHelper.kt` and `UsbConnectionReceiver.kt` → `model/transport/`
       - **Verify:** compiles
-- [ ] **2.4** Delete the now-empty `hardware/`, `bluetooth/`, `usb/` packages
-      - **Verify:** compiles
-- [ ] **2.5** **Fix the OTG lie** in `HardwareBridge.sendCommand()`
-      - Change the `Transport.USB_OTG` branch from returning `true`
-        to returning `false`, with a log line
-      - Suggested: `Log.w(TAG, "USB_OTG send not implemented — returning false")`
-      - **Verify:** compiles; over Bluetooth nothing changes; **no code path
-        claims success for OTG any more**
-- [ ] **2.6** Also fix `HardwareBridge.isConnected()` — `USB_OTG -> true` is
+- [x] **2.4** Delete the now-empty `hardware/`, `bluetooth/`, `usb/` packages
+      - All three were removed 2026-10-11 — each held only the files just moved.
+      - Note: git does not track empty directories, so "delete" here mostly means
+        confirming nothing was left behind and no stale import survives.
+      - **Verify:** no `com.example.resqplug.{hardware,bluetooth,usb}.*` reference remains
+- [x] **2.5** **Fix the OTG lie** in `HardwareBridge.sendCommand()`
+      - Done 2026-10-11: `Transport.USB_OTG` now logs
+        `"USB_OTG send not implemented — returning false"` and returns `false`.
+      - **Verify:** over Bluetooth nothing changes; **no code path claims success
+        for OTG any more**
+- [x] **2.6** Also fix `HardwareBridge.isConnected()` — `USB_OTG -> true` is
       the same lie. Return `false` until a real OTG session exists
-      - **Verify:** compiles
-- [ ] **2.7** Commit Phase 2
+      - Done 2026-10-11.
+- [x] **2.7** **Name the Test Override honestly** — added 2026-10-11, decided same day
+      - The feature already had three names: the button said `btnTestOverride`,
+        the Firebase transport string said `"TEST_OVERRIDE"`, but the code said
+        `Transport.SIMULATION` / `setSimulationMode()` / `onSimulationUpdated()`
+        and the screen said *"TEST SIMULATOR"*.
+      - Renamed: `Transport.SIMULATION` → `Transport.TEST_OVERRIDE`,
+        `setSimulationMode()` → `setTestOverrideMode()`,
+        `onSimulationUpdated()` → `onTestOverrideUpdated()`,
+        on-screen *"TEST SIMULATOR"* → *"TEST MODE"*.
+      - **Deliberately NOT renamed** — `"T3ST-SIM-001"` and `"RQP-TEST-OVERRIDE"`
+        are values written to Firestore, not code identifiers. Changing them
+        would silently alter stored data.
+      - Logcat tags `"ResQPlugBridge"` and `"BluetoothRadioHelper"` kept as-is so
+        existing logcat filters keep working.
+      - **Verify:** compiles; Test Override still connects and registers
+- [ ] **2.8** Commit Phase 2
       - Message: `refactor(app): move transport into model/transport; stop OTG stub reporting false success`
 
 > **Note:** 2.5 and 2.6 are the only intentional behaviour changes in Phases 1–3.
 > Everything else is a rename. Call this out in the commit body.
+
+> **Gap found 2026-10-11 (reference blast radius):** six uses of the transport
+> classes are **fully qualified inline with no import statement**, so no
+> find-and-replace on imports catches them:
+> `MainActivity.kt:44` `:71` (BluetoothRadioHelper) and
+> `DashboardActivity.kt:84` `:85` `:136` `:223` (UsbDeviceHelper,
+> UsbConnectionReceiver). Also `DashboardActivity:101 :376 :384` reference the
+> **nested type** `HardwareBridge.Transport`. All were rewritten by hand.
 
 ---
 

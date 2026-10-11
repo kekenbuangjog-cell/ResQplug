@@ -24,10 +24,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.resqplug.R
-import com.example.resqplug.hardware.ResQPlugHardwareBridge
+import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.view.widgets.StarfieldView
-import com.example.resqplug.usb.UsbConnectionReceiver
-import com.example.resqplug.usb.UsbDeviceHelper
+import com.example.resqplug.model.transport.UsbConnectionReceiver
+import com.example.resqplug.model.transport.UsbDeviceHelper
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -41,7 +41,7 @@ class MainActivity : AppCompatActivity() {
     private val loadingDelayMs = 2000L // 2s simulated connecting sequence
 
     private lateinit var usbHelper: UsbDeviceHelper
-    private lateinit var bluetoothHelper: com.example.resqplug.bluetooth.BluetoothRadioHelper
+    private lateinit var bluetoothHelper: com.example.resqplug.model.transport.BluetoothTransport
     private var usbReceiver: UsbConnectionReceiver? = null
     private var isDeviceConnected = false
     private var isConnecting = false
@@ -68,7 +68,7 @@ class MainActivity : AppCompatActivity() {
         val btnTestOverride = findViewById<Button>(R.id.btnTestOverride)
         val starfieldView = findViewById<StarfieldView>(R.id.starfieldView)
 
-        bluetoothHelper = com.example.resqplug.bluetooth.BluetoothRadioHelper(this)
+        bluetoothHelper = com.example.resqplug.model.transport.BluetoothTransport(this)
 
         // 8 FPS Stepped Dot Searching Animation
         startSteppedSearchingAnimation(tvSearchingStatus)
@@ -204,7 +204,7 @@ class MainActivity : AppCompatActivity() {
         connectedVendorId = vendorIdHex
         connectedProductId = productIdHex
         connectedTransportMode = "USB_OTG"
-        ResQPlugHardwareBridge.attachUsbSession(
+        HardwareBridge.attachUsbSession(
             name = hardwareName,
             id = dongleId,
             serial = serialNumber,
@@ -404,7 +404,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             if (connected) {
-                ResQPlugHardwareBridge.attachBluetoothSession(
+                HardwareBridge.attachBluetoothSession(
                     helper = bluetoothHelper,
                     name = btHardwareName,
                     id = dongleId,
@@ -439,7 +439,7 @@ class MainActivity : AppCompatActivity() {
     ) {
         isConnecting = true
         phoneNodeId = usbHelper.getPhoneNodeId(this)
-        val testHardwareName = "ESP32 DevKit (T3ST Sim Mode)"
+        val testHardwareName = "ESP32 DevKit (T3ST Test Mode)"
         val testSerial = "T3ST-SIM-001"
         val testVendorId = "0x303A"
         val testProductId = "0x0002"
@@ -452,7 +452,7 @@ class MainActivity : AppCompatActivity() {
         connectedVendorId = testVendorId
         connectedProductId = testProductId
         connectedTransportMode = "TEST_OVERRIDE"
-        ResQPlugHardwareBridge.setSimulationMode(phoneNodeId)
+        HardwareBridge.setTestOverrideMode(phoneNodeId)
 
         // Register test node to Firebase Firestore
         registerDeviceToFirebase(
@@ -472,10 +472,10 @@ class MainActivity : AppCompatActivity() {
 
             // Animate 8-bit connection dots
             val connectDots = arrayOf(
-                "[ LINKING TO TEST SIMULATOR     ]",
-                "[ LINKING TO TEST SIMULATOR .   ]",
-                "[ LINKING TO TEST SIMULATOR . . ]",
-                "[ LINKING TO TEST SIMULATOR . . . ]"
+                "[ LINKING IN TEST MODE     ]",
+                "[ LINKING IN TEST MODE .   ]",
+                "[ LINKING IN TEST MODE . . ]",
+                "[ LINKING IN TEST MODE . . . ]"
             )
             var step = 0
             val totalTicks = (loadingDelayMs / frameDurationMs).toInt()

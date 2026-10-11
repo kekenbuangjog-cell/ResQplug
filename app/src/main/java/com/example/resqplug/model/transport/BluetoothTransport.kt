@@ -1,5 +1,4 @@
-package com.example.resqplug.bluetooth
-
+package com.example.resqplug.model.transport
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -12,7 +11,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
 
-class BluetoothRadioHelper(private val context: Context) {
+class BluetoothTransport(private val context: Context) {
 
     companion object {
         private const val TAG = "BluetoothRadioHelper"

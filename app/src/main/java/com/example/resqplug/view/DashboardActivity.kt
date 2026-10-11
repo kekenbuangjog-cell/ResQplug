@@ -16,7 +16,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.resqplug.R
-import com.example.resqplug.hardware.ResQPlugHardwareBridge
+import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.Priority
 import com.example.resqplug.model.engine.MeshEngine
@@ -81,13 +81,13 @@ class DashboardActivity : AppCompatActivity() {
     var dongleId: String = ""
         private set
 
-    private lateinit var usbHelper: com.example.resqplug.usb.UsbDeviceHelper
-    private var usbReceiver: com.example.resqplug.usb.UsbConnectionReceiver? = null
+    private lateinit var usbHelper: com.example.resqplug.model.transport.UsbDeviceHelper
+    private var usbReceiver: com.example.resqplug.model.transport.UsbConnectionReceiver? = null
     private var heartbeatJob: Job? = null
     private var freshnessTickerJob: Job? = null
 
     fun isHardwareConnected(): Boolean {
-        return isUsbConnected || ResQPlugHardwareBridge.isConnected() || (transportMode == "TEST_OVERRIDE")
+        return isUsbConnected || HardwareBridge.isConnected() || (transportMode == "TEST_OVERRIDE")
     }
 
     private val bridgePacketListener = { packet: String ->
@@ -98,7 +98,7 @@ class DashboardActivity : AppCompatActivity() {
         }
     }
 
-    private val bridgeConnectionListener = { isConnected: Boolean, _: ResQPlugHardwareBridge.Transport ->
+    private val bridgeConnectionListener = { isConnected: Boolean, _: HardwareBridge.Transport ->
         runOnUiThread {
             updateRfStatusUI(isHardwareConnected())
             if (isConnected) {
@@ -111,7 +111,7 @@ class DashboardActivity : AppCompatActivity() {
 
     val MeshEngine = MeshEngine {
         runOnUiThread {
-            onSimulationUpdated()
+            onTestOverrideUpdated()
         }
     }
 
@@ -133,7 +133,7 @@ class DashboardActivity : AppCompatActivity() {
             insets
         }
 
-        usbHelper = com.example.resqplug.usb.UsbDeviceHelper(this)
+        usbHelper = com.example.resqplug.model.transport.UsbDeviceHelper(this)
 
         // Init Header views
         tvNodeId = findViewById(R.id.tvNodeId)
@@ -220,7 +220,7 @@ class DashboardActivity : AppCompatActivity() {
         super.onStart()
 
         // Register USB receiver to handle unplug & replug in real time
-        usbReceiver = com.example.resqplug.usb.UsbConnectionReceiver(
+        usbReceiver = com.example.resqplug.model.transport.UsbConnectionReceiver(
             onDeviceAttached = { device -> onUsbDeviceAttached(device) },
             onDeviceDetached = { device -> onUsbDeviceDetached(device) }
         )
@@ -234,15 +234,15 @@ class DashboardActivity : AppCompatActivity() {
             deviceSerial = usbHelper.getSerialNumber(connectedDevice)
             vendorId = usbHelper.getVendorIdHex(connectedDevice)
             productId = usbHelper.getProductIdHex(connectedDevice)
-        } else if (ResQPlugHardwareBridge.isConnected()) {
+        } else if (HardwareBridge.isConnected()) {
             if (hardwareName.isEmpty() || hardwareName == "ESP32 Node") {
-                hardwareName = ResQPlugHardwareBridge.hardwareName
+                hardwareName = HardwareBridge.hardwareName
             }
             if (dongleId.isEmpty()) {
-                dongleId = ResQPlugHardwareBridge.dongleId
+                dongleId = HardwareBridge.dongleId
             }
             if (deviceSerial.isEmpty()) {
-                deviceSerial = ResQPlugHardwareBridge.deviceSerial
+                deviceSerial = HardwareBridge.deviceSerial
             }
         }
 
@@ -251,8 +251,8 @@ class DashboardActivity : AppCompatActivity() {
             markDeviceActiveInFirestore()
         }
 
-        ResQPlugHardwareBridge.addConnectionStateListener(bridgeConnectionListener)
-        ResQPlugHardwareBridge.addPacketListener(bridgePacketListener)
+        HardwareBridge.addConnectionStateListener(bridgeConnectionListener)
+        HardwareBridge.addPacketListener(bridgePacketListener)
         startHeartbeatLoop()
         startFreshnessTicker()
     }
@@ -279,8 +279,8 @@ class DashboardActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        ResQPlugHardwareBridge.removeConnectionStateListener(bridgeConnectionListener)
-        ResQPlugHardwareBridge.removePacketListener(bridgePacketListener)
+        HardwareBridge.removeConnectionStateListener(bridgeConnectionListener)
+        HardwareBridge.removePacketListener(bridgePacketListener)
         MeshEngine.stop()
         markDeviceInactiveInFirestore()
     }
@@ -368,12 +368,12 @@ class DashboardActivity : AppCompatActivity() {
     private fun updateRfStatusUI(isConnected: Boolean) {
         if (isConnected) {
             if (transportMode == "TEST_OVERRIDE") {
-                tvRfStatus.text = "[ ⚙️ TEST SIMULATOR LINKED ]"
+                tvRfStatus.text = "[ ⚙️ TEST MODE ACTIVE ]"
                 tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
-            } else if (!ResQPlugHardwareBridge.isLoraOnline) {
+            } else if (!HardwareBridge.isLoraOnline) {
                 tvRfStatus.text = "[ ⚠️ LORA RADIO OFFLINE ]"
                 tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_amber))
-            } else if (transportMode == "BLUETOOTH" || ResQPlugHardwareBridge.activeTransport == ResQPlugHardwareBridge.Transport.BLUETOOTH) {
+            } else if (transportMode == "BLUETOOTH" || HardwareBridge.activeTransport == HardwareBridge.Transport.BLUETOOTH) {
                 tvRfStatus.text = "[ 📶 BT + 📡 LORA ONLINE ]"
                 tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
             } else {
@@ -381,7 +381,7 @@ class DashboardActivity : AppCompatActivity() {
                 tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
             }
         } else {
-            if (transportMode == "BLUETOOTH" || ResQPlugHardwareBridge.activeTransport == ResQPlugHardwareBridge.Transport.BLUETOOTH) {
+            if (transportMode == "BLUETOOTH" || HardwareBridge.activeTransport == HardwareBridge.Transport.BLUETOOTH) {
                 tvRfStatus.text = "[ ⚠️ BT DISCONNECTED ]"
                 tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
             } else {
@@ -466,7 +466,7 @@ class DashboardActivity : AppCompatActivity() {
         return msg
     }
 
-    private fun onSimulationUpdated() {
+    private fun onTestOverrideUpdated() {
         val openSosCount = MeshEngine.getOpenSosCount()
         tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
 

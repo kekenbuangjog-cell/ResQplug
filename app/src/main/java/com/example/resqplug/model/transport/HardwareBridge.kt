@@ -1,8 +1,6 @@
-package com.example.resqplug.hardware
-
+package com.example.resqplug.model.transport
 import android.content.Context
 import android.util.Log
-import com.example.resqplug.bluetooth.BluetoothRadioHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Central singleton managing the active physical link (Bluetooth SPP / USB-OTG)
  * between the Android application and the ESP32 LoRa transceiver.
  */
-object ResQPlugHardwareBridge {
+object HardwareBridge {
 
     private const val TAG = "ResQPlugBridge"
 
@@ -24,7 +22,7 @@ object ResQPlugHardwareBridge {
         NONE,
         USB_OTG,
         BLUETOOTH,
-        SIMULATION
+        TEST_OVERRIDE
     }
 
     var activeTransport: Transport = Transport.NONE
@@ -41,7 +39,7 @@ object ResQPlugHardwareBridge {
     var isLoraOnline: Boolean = true
         private set
 
-    private var bluetoothHelper: BluetoothRadioHelper? = null
+    private var bluetoothHelper: BluetoothTransport? = null
     private var readerJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO)
 
@@ -49,9 +47,9 @@ object ResQPlugHardwareBridge {
     private val packetListeners = CopyOnWriteArrayList<(String) -> Unit>()
     private val connectionStateListeners = CopyOnWriteArrayList<(Boolean, Transport) -> Unit>()
 
-    fun getBluetoothHelper(context: Context): BluetoothRadioHelper {
+    fun getBluetoothHelper(context: Context): BluetoothTransport {
         if (bluetoothHelper == null) {
-            bluetoothHelper = BluetoothRadioHelper(context.applicationContext)
+            bluetoothHelper = BluetoothTransport(context.applicationContext)
         }
         return bluetoothHelper!!
     }
@@ -60,7 +58,7 @@ object ResQPlugHardwareBridge {
      * Handover already established Bluetooth connection from MainActivity
      */
     fun attachBluetoothSession(
-        helper: BluetoothRadioHelper,
+        helper: BluetoothTransport,
         name: String,
         id: String,
         serial: String,
@@ -94,12 +92,12 @@ object ResQPlugHardwareBridge {
         Log.d(TAG, "Attached USB session: $name ($id)")
     }
 
-    fun setSimulationMode(phoneNodeId: String) {
+    fun setTestOverrideMode(phoneNodeId: String) {
         disconnect()
         nodeId = phoneNodeId
         hardwareName = "Virtual LoRa Pod"
         dongleId = "POD-SIM"
-        activeTransport = Transport.SIMULATION
+        activeTransport = Transport.TEST_OVERRIDE
         notifyConnectionState(true)
     }
 
@@ -146,9 +144,10 @@ object ResQPlugHardwareBridge {
                 }
             }
             Transport.USB_OTG -> {
-                true
+                Log.w(TAG, "USB_OTG send not implemented — returning false")
+                false
             }
-            Transport.SIMULATION -> {
+            Transport.TEST_OVERRIDE -> {
                 true
             }
             Transport.NONE -> false
@@ -166,8 +165,8 @@ object ResQPlugHardwareBridge {
     fun isConnected(): Boolean {
         return when (activeTransport) {
             Transport.BLUETOOTH -> bluetoothHelper?.isConnected() == true
-            Transport.USB_OTG -> true
-            Transport.SIMULATION -> true
+            Transport.USB_OTG -> false
+            Transport.TEST_OVERRIDE -> true
             Transport.NONE -> false
         }
     }

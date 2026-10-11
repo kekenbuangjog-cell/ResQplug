@@ -71,7 +71,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 |---|---|---|
 | 0 | Baseline + scaffolding | 🟡 build + baseline recorded 2026-10-11 · hardware gate (0.2) deferred |
 | 1 | Mechanical moves | ✅ **done 2026-10-11** — 16 files moved, no behaviour change |
-| 2 | Transport + OTG honesty fix | ⬜ not started |
+| 2 | Transport + OTG honesty fix | ✅ **done 2026-10-11** — 4 files moved, OTG stub now honest, Test Override renamed |
 | 3 | Delete `activity7/` | ⬜ not started |
 | 4 | Extract repositories | ⬜ not started |
 | 5 | Extract presenters | ⬜ not started |
@@ -83,39 +83,55 @@ Update this table as you go. [`TASKS.md`](TASKS.md) holds the detail,
 
 ---
 
-## Where the tree stands after Phase 1
+## Where the tree stands after Phase 2
 
 ```
 com.example.resqplug/
 ├── model/
 │   ├── data/          MeshNode · ChatMessage · SosIncident · UserRole
 │   │                  (+ Priority, TriageStatus — enums inside those files)
-│   └── engine/        MeshEngine.kt          (686 lines, was SimulationEngine)
+│   ├── engine/        MeshEngine.kt                  (686 lines)
+│   └── transport/     HardwareBridge.kt              (200 — was ResQPlugHardwareBridge)
+│                      BluetoothTransport.kt          (109 — was BluetoothRadioHelper)
+│                      UsbDeviceHelper.kt · UsbConnectionReceiver.kt
 ├── presenter/         (empty — Phase 5)
 ├── view/
 │   ├── MainActivity.kt · DashboardActivity.kt
 │   ├── adapters/      ActiveContact · Conversation · Message · SosIncident
 │   ├── fragments/     Dashboard · Messages · Settings · SosHub
 │   └── widgets/       StarfieldView
-├── activity7/         (untouched until Phase 3)
-├── bluetooth/  hardware/  usb/    (untouched until Phase 2)
+└── activity7/         (12 files — Phase 3 deletes it)
 ```
 
-**32 files · 5,367 lines** — same 32 files as baseline, +8 lines, and all 8 are
-imports the compiler demanded. Nothing was added, removed or rewritten.
+**`hardware/`, `bluetooth/`, `usb/` are gone.** Four top-level packages remain;
+Phase 3 takes it to the three the blueprint wants.
 
-### Four things the compiler caught that the plan didn't
+### The one behaviour change so far
+
+Over USB-OTG the app used to report success for operations it never performed:
+
+```kotlin
+Transport.USB_OTG -> { true }        // sendCommand — wrote nothing
+Transport.USB_OTG -> true            // isConnected — no session existed
+```
+
+Both now return `false`. Bluetooth is unaffected. This is deliberate: a transport
+that fails loudly beats one that fails silently, especially when the payload is
+an emergency message.
+
+### Five things the compiler caught that the plan didn't
 
 | # | Gap | Cost of missing it |
 |---|---|---|
 | 1 | `SimulationEngine` used 4 data classes with **zero** imports | Phase 1.2 fails |
 | 2 | `Priority` hides in `ChatMessage.kt:18`, `TriageStatus` in `SosIncident.kt:2` | 5 files fail |
 | 3 | `ConversationItem` hides inside `ConversationAdapter.kt:14` | 1 file fails |
-| 4 | **`R` is generated in the `namespace` package** — Activities moving to `view/` lose implicit access | Phase 1.6 fails |
+| 4 | **`R` is generated in the `namespace` package** — Activities leaving it lose implicit access | Phase 1.6 fails |
+| 5 | **6 fully-qualified inline transport refs with no import** — `MainActivity:44 :71`, `DashboardActivity:84 :85 :136 :223` | Phase 2 fails |
 
-Gap 4 is the one worth remembering. Every file that leaves
-`com.example.resqplug` needs `import com.example.resqplug.R`. The fragments
-already had it; the Activities never needed it until now.
+Gap 4 and 5 are the general lessons. Gap 4: moving a file out of the namespace
+package silently breaks every `R` reference. Gap 5: **an import rewrite is not
+enough — search for the fully-qualified name too.**
 
 ---
 

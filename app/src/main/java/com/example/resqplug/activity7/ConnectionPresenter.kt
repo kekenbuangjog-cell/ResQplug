@@ -2,8 +2,8 @@ package com.example.resqplug.activity7
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.example.resqplug.bluetooth.BluetoothRadioHelper
-import com.example.resqplug.usb.UsbDeviceHelper
+import com.example.resqplug.model.transport.BluetoothTransport
+import com.example.resqplug.model.transport.UsbDeviceHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,7 +18,7 @@ class ConnectionPresenter(
     private val context: Context,
     private val userEmail: String,
     private val usbHelper: UsbDeviceHelper = UsbDeviceHelper(context),
-    private val bluetoothHelper: BluetoothRadioHelper = HardwareSessionManager.getBluetoothHelper(context)
+    private val bluetoothHelper: BluetoothTransport = HardwareSessionManager.getBluetoothHelper(context)
 ) : ConnectionContract.Presenter {
 
     private var view: ConnectionContract.View? = null
@@ -106,7 +106,7 @@ class ConnectionPresenter(
     }
 
     override fun selectSimulationMode() {
-        HardwareSessionManager.setSimulationMode()
+        HardwareSessionManager.setTestOverrideMode()
         view?.navigateToLedDashboard("SIMULATION", "VIRTUAL_ESP32")
     }
 }
