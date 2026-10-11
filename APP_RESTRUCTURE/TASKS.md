@@ -151,7 +151,7 @@ in a later phase.
       - Logcat tags `"ResQPlugBridge"` and `"BluetoothRadioHelper"` kept as-is so
         existing logcat filters keep working.
       - **Verify:** compiles; Test Override still connects and registers
-- [ ] **2.8** Commit Phase 2
+- [x] **2.8** Commit Phase 2
       - Message: `refactor(app): move transport into model/transport; stop OTG stub reporting false success`
 
 > **Note:** 2.5 and 2.6 are the only intentional behaviour changes in Phases 1–3.
