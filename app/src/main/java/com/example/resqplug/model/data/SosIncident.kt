@@ -1,5 +1,4 @@
-package com.example.resqplug.simulation
-
+package com.example.resqplug.model.data
 enum class TriageStatus(val label: String) {
     OPEN("🚨 OPEN - AWAITING AID"),
     DISPATCHED("🚑 RESCUER EN ROUTE"),

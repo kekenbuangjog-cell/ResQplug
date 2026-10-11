@@ -41,8 +41,8 @@ Nothing here changes app code.
         [`BASELINE.md`](BASELINE.md). **Must run before Phase 7.4.**
 - [x] **0.3** Capture `git status` and `git log --oneline -3` into this folder — ✅ **2026-10-11**
       - [`BASELINE.md`](BASELINE.md) — commit head, build result, full 32-file inventory
-- [ ] **0.4** Create `APP_RESTRUCTURE/` (this folder) — ✅ **done 2026-10-10**
-- [ ] **0.5** Add `APP_RESTRUCTURE/` to the repo and commit — ✅ **done 2026-10-10, `6dbda22`**
+- [x] **0.4** Create `APP_RESTRUCTURE/` (this folder) — ✅ **done 2026-10-10**
+- [x] **0.5** Add `APP_RESTRUCTURE/` to the repo and commit — ✅ **done 2026-10-10, `6dbda22`**
 
 ---
 
@@ -52,12 +52,12 @@ Nothing here changes app code.
 renames only. If you find yourself editing a line's logic, stop — that belongs
 in a later phase.
 
-- [ ] **1.1** Create the empty package folders
+- [x] **1.1** Create the empty package folders
       - `model/data/`, `model/engine/`, `model/repository/`, `model/transport/`
       - `presenter/`
       - `view/fragments/`, `view/adapters/`, `view/widgets/`
       - **Verify:** folders exist, project still builds
-- [ ] **1.2** Move data classes → `model/data/`
+- [x] **1.2** Move data classes → `model/data/`
       - `simulation/MeshNode.kt`, `ChatMessage.kt`, `SosIncident.kt`, `UserRole.kt`
       - ⚠ **`SimulationEngine.kt` uses all four with ZERO imports** — 44
         usages (`MeshNode` 11, `ChatMessage` 10, `SosIncident` 5, `UserRole` 18).
@@ -68,23 +68,23 @@ in a later phase.
         `SosIncidentAdapter`, `DashboardFragment`, `MessagesFragment`,
         `SettingsFragment` — `…simulation.X` → `…model.data.X`
       - **Verify:** compiles
-- [ ] **1.3** Move adapters → `view/adapters/`
+- [x] **1.3** Move adapters → `view/adapters/`
       - `ui/ActiveContactAdapter.kt`, `ConversationAdapter.kt`,
         `MessageAdapter.kt`, `SosIncidentAdapter.kt`
       - Rewrite their imports in `DashboardActivity`, `MainActivity`,
         `MessagesFragment`, `SosHubFragment` — `…ui.X` → `…view.adapters.X`
       - **Verify:** compiles
-- [ ] **1.4** Move `ui/StarfieldView.kt` → `view/widgets/`
+- [x] **1.4** Move `ui/StarfieldView.kt` → `view/widgets/`
       - Same four files import it — `…ui.StarfieldView` → `…view.widgets.StarfieldView`
       - **Verify:** compiles; starfield still renders on both screens
-- [ ] **1.5** Move fragments → `view/fragments/`
+- [x] **1.5** Move fragments → `view/fragments/`
       - `ui/fragments/DashboardFragment.kt`, `MessagesFragment.kt`,
         `SettingsFragment.kt`, `SosHubFragment.kt`
       - Rewrite the 4 imports in `DashboardActivity` — `…ui.fragments.X` → `…view.fragments.X`
       - Adapters already carry their own imports (verified 1 each) — no
         same-package surprises here
       - **Verify:** compiles; all four tabs still open
-- [ ] **1.6** Move `MainActivity.kt` and `DashboardActivity.kt` → `view/`
+- [x] **1.6** Move `MainActivity.kt` and `DashboardActivity.kt` → `view/`
       - ⚠ `AndroidManifest.xml:31` `.MainActivity` and `:48` `.DashboardActivity`
         resolve against `namespace = "com.example.resqplug"`
         (`app/build.gradle.kts:8`) → must become `.view.MainActivity` /
@@ -96,14 +96,14 @@ in a later phase.
         an import** — they move together into `view/`, so same-package still
         holds. No import needed.
       - **Verify:** compiles; app launches; **manifest points at new paths**
-- [ ] **1.7** Move `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`
+- [x] **1.7** Move `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`
       - **Moved into Phase 1 by decision 2026-10-11.** Originally task 5.5.
         Leaving one file in `simulation/` for four phases was untidy; killing
         the package here leaves a clean three-package tree.
       - **Rename only.** The 686-line split is still task **5.6**.
       - Its `import …hardware.ResQPlugHardwareBridge` is untouched (Phase 2).
       - **Verify:** compiles; `[RX:…]` packets still parse at runtime
-- [ ] **1.8** Delete the now-empty `ui/` and `simulation/` packages
+- [x] **1.8** Delete the now-empty `ui/` and `simulation/` packages
       - **Verify:** both gone; compiles
 - [ ] **1.9** Commit Phase 1
       - Message shape: `refactor(app): move data, adapters, fragments and views into MVP packages`

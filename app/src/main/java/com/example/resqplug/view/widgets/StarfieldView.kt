@@ -1,5 +1,4 @@
-package com.example.resqplug.ui
-
+package com.example.resqplug.view.widgets
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color

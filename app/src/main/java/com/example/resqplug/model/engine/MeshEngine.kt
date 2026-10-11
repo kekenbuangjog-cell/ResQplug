@@ -1,8 +1,13 @@
-package com.example.resqplug.simulation
-
+package com.example.resqplug.model.engine
 import android.graphics.Color
 import android.util.Log
 import com.example.resqplug.hardware.ResQPlugHardwareBridge
+import com.example.resqplug.model.data.ChatMessage
+import com.example.resqplug.model.data.MeshNode
+import com.example.resqplug.model.data.Priority
+import com.example.resqplug.model.data.SosIncident
+import com.example.resqplug.model.data.TriageStatus
+import com.example.resqplug.model.data.UserRole
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -14,7 +19,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-class SimulationEngine(private val onTick: () -> Unit) {
+class MeshEngine(private val onTick: () -> Unit) {
 
     private val db = FirebaseFirestore.getInstance()
 
@@ -111,7 +116,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
         devicesListener = db.collection("active_devices")
             .addSnapshotListener { snapshots, error ->
                 if (error != null) {
-                    Log.e("SimulationEngine", "Active devices listener error", error)
+                    Log.e("MeshEngine", "Active devices listener error", error)
                     return@addSnapshotListener
                 }
 
@@ -359,7 +364,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
                 }
             }
         } catch (e: Exception) {
-            Log.e("SimulationEngine", "Error handling inbound radio packet: $rawPacket", e)
+            Log.e("MeshEngine", "Error handling inbound radio packet: $rawPacket", e)
         }
     }
 
@@ -369,7 +374,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
             .limitToLast(120)
             .addSnapshotListener { snapshots, error ->
                 if (error != null) {
-                    Log.e("SimulationEngine", "Mesh messages listener error", error)
+                    Log.e("MeshEngine", "Mesh messages listener error", error)
                     return@addSnapshotListener
                 }
 
@@ -432,7 +437,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
             .limitToLast(60)
             .addSnapshotListener { snapshots, error ->
                 if (error != null) {
-                    Log.e("SimulationEngine", "SOS incidents listener error", error)
+                    Log.e("MeshEngine", "SOS incidents listener error", error)
                     return@addSnapshotListener
                 }
 
@@ -475,7 +480,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
             .document("latest")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    Log.e("SimulationEngine", "Official bulletin listener error", error)
+                    Log.e("MeshEngine", "Official bulletin listener error", error)
                     return@addSnapshotListener
                 }
 
@@ -494,7 +499,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
             .document("channel_silence")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    Log.e("SimulationEngine", "Channel silence listener error", error)
+                    Log.e("MeshEngine", "Channel silence listener error", error)
                     return@addSnapshotListener
                 }
 
@@ -563,7 +568,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("mesh_messages").document(msgId)
             .set(messageDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to send mesh message", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to send mesh message", it) }
 
         // 2. Track SOS Incidents in Firestore
         if (priority == Priority.SOS) {
@@ -582,7 +587,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
             db.collection("sos_incidents").document(incidentId)
                 .set(incidentDoc, SetOptions.merge())
-                .addOnFailureListener { Log.e("SimulationEngine", "Failed to publish SOS incident", it) }
+                .addOnFailureListener { Log.e("MeshEngine", "Failed to publish SOS incident", it) }
         }
 
         // 3. Track Bulletin if posted via Commander
@@ -610,7 +615,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("sos_incidents").document(incidentId)
             .set(updates, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to update SOS triage in Firestore", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to update SOS triage in Firestore", it) }
 
         // 2. Broadcast ACK message over mesh
         val ackText = when (status) {
@@ -635,7 +640,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("mesh_messages").document(ackMsgId)
             .set(ackDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to broadcast ACK message", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to broadcast ACK message", it) }
 
         onTick()
     }
@@ -653,7 +658,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("system_config").document("channel_silence")
             .set(configDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to toggle silence in Firestore", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to toggle silence in Firestore", it) }
 
         // 2. Broadcast system message
         val silenceText = if (newSilenceState) {
@@ -678,7 +683,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("mesh_messages").document(silenceMsgId)
             .set(silenceDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to broadcast silence message", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to broadcast silence message", it) }
 
         onTick()
         return isChannelSilenceActive
@@ -703,7 +708,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("official_bulletins").document("latest")
             .set(bulletinDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to post official bulletin", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to post official bulletin", it) }
 
         // 2. Broadcast to mesh_messages
         val msgId = "bulletin_${System.currentTimeMillis()}"
@@ -722,7 +727,7 @@ class SimulationEngine(private val onTick: () -> Unit) {
 
         db.collection("mesh_messages").document(msgId)
             .set(messageDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("SimulationEngine", "Failed to broadcast bulletin message", it) }
+            .addOnFailureListener { Log.e("MeshEngine", "Failed to broadcast bulletin message", it) }
 
         onTick()
     }

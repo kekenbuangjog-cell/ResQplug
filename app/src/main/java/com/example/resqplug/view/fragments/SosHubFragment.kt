@@ -1,5 +1,4 @@
-package com.example.resqplug.ui.fragments
-
+package com.example.resqplug.view.fragments
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,9 +8,9 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.resqplug.DashboardActivity
+import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
-import com.example.resqplug.ui.SosIncidentAdapter
+import com.example.resqplug.view.adapters.SosIncidentAdapter
 
 class SosHubFragment : Fragment() {
 
@@ -48,7 +47,7 @@ class SosHubFragment : Fragment() {
             userRole = dashActivity.userRole,
             onTriageClick = { incident, newStatus ->
                 val responderName = if (dashActivity.userName.isNotEmpty()) dashActivity.userName else "Responder"
-                dashActivity.simulationEngine.triageIncident(incident.id, newStatus, responderName)
+                dashActivity.MeshEngine.triageIncident(incident.id, newStatus, responderName)
                 refreshSosIncidents()
             },
             onChatClick = { citizenName ->
@@ -61,8 +60,8 @@ class SosHubFragment : Fragment() {
     fun refreshSosIncidents() {
         if (!isAdded) return
         val dashActivity = activity as? DashboardActivity ?: return
-        val incidents = dashActivity.simulationEngine.getSosIncidents()
-        val openCount = dashActivity.simulationEngine.getOpenSosCount()
+        val incidents = dashActivity.MeshEngine.getSosIncidents()
+        val openCount = dashActivity.MeshEngine.getOpenSosCount()
 
         tvSosActiveCount.text = "[ $openCount OPEN ]"
 

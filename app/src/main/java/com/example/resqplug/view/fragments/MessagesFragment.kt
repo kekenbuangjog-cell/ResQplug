@@ -1,5 +1,4 @@
-package com.example.resqplug.ui.fragments
-
+package com.example.resqplug.view.fragments
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -18,15 +17,15 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.resqplug.DashboardActivity
+import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
-import com.example.resqplug.simulation.ChatMessage
-import com.example.resqplug.simulation.MeshNode
-import com.example.resqplug.simulation.Priority
-import com.example.resqplug.ui.ActiveContactAdapter
-import com.example.resqplug.ui.ConversationAdapter
-import com.example.resqplug.ui.ConversationItem
-import com.example.resqplug.ui.MessageAdapter
+import com.example.resqplug.model.data.ChatMessage
+import com.example.resqplug.model.data.MeshNode
+import com.example.resqplug.model.data.Priority
+import com.example.resqplug.view.adapters.ActiveContactAdapter
+import com.example.resqplug.view.adapters.ConversationAdapter
+import com.example.resqplug.view.adapters.ConversationItem
+import com.example.resqplug.view.adapters.MessageAdapter
 
 class MessagesFragment : Fragment() {
 
@@ -100,7 +99,7 @@ class MessagesFragment : Fragment() {
     fun refreshMeshComms() {
         if (!isAdded) return
         val dashActivity = activity as? DashboardActivity ?: return
-        val engine = dashActivity.simulationEngine
+        val engine = dashActivity.MeshEngine
 
         val allNodes = engine.getAllActiveNodes()
         val onlineCount = allNodes.count { it.isOnline }
@@ -187,7 +186,7 @@ class MessagesFragment : Fragment() {
         btnBack.setOnClickListener { dialog.dismiss() }
 
         var currentPriority = Priority.STATUS
-        val isCommander = (dashActivity.userRole == com.example.resqplug.simulation.UserRole.COMMANDER)
+        val isCommander = (dashActivity.userRole == com.example.resqplug.model.data.UserRole.COMMANDER)
 
         fun applyPriorityTheme(priority: Priority) {
             currentPriority = priority
@@ -258,7 +257,7 @@ class MessagesFragment : Fragment() {
             if (text.isEmpty()) return
 
             // Channel Silence Enforcement: Non-emergency status traffic is blocked during silence override
-            if (dashActivity.simulationEngine.isChannelSilenceActive && currentPriority == Priority.STATUS) {
+            if (dashActivity.MeshEngine.isChannelSilenceActive && currentPriority == Priority.STATUS) {
                 Toast.makeText(requireContext(), "⚠️ MESH SILENCE ACTIVE: ONLY SOS / EVAC MESSAGES PERMITTED", Toast.LENGTH_LONG).show()
                 return
             }
@@ -300,7 +299,7 @@ class MessagesFragment : Fragment() {
 
     private fun getFilteredMessagesForCurrentChat(): List<ChatMessage> {
         val dashActivity = activity as? DashboardActivity ?: return emptyList()
-        val allMsgs = dashActivity.simulationEngine.getMessages()
+        val allMsgs = dashActivity.MeshEngine.getMessages()
         val recipient = currentChatRecipientName
 
         return if (recipient == null) {
@@ -333,7 +332,7 @@ class MessagesFragment : Fragment() {
 
     fun openDirectChatForCitizen(citizenName: String) {
         val dashActivity = activity as? DashboardActivity ?: return
-        val existingNode = dashActivity.simulationEngine.getAllActiveNodes()
+        val existingNode = dashActivity.MeshEngine.getAllActiveNodes()
             .firstOrNull { it.name.equals(citizenName, ignoreCase = true) }
 
         val targetNode = existingNode ?: MeshNode(

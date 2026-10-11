@@ -1,5 +1,4 @@
-package com.example.resqplug.ui.fragments
-
+package com.example.resqplug.view.fragments
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -9,14 +8,14 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import com.example.resqplug.DashboardActivity
+import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
-import com.example.resqplug.simulation.Priority
+import com.example.resqplug.model.data.Priority
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 
 import android.widget.LinearLayout
-import com.example.resqplug.simulation.UserRole
+import com.example.resqplug.model.data.UserRole
 
 class DashboardFragment : Fragment() {
 
@@ -66,7 +65,7 @@ class DashboardFragment : Fragment() {
 
         btnToggleSilence.setOnClickListener {
             val dashActivity = activity as? DashboardActivity ?: return@setOnClickListener
-            val isNowActive = dashActivity.simulationEngine.toggleChannelSilence()
+            val isNowActive = dashActivity.MeshEngine.toggleChannelSilence()
             val msg = if (isNowActive) "⚠️ MESH SILENCE ACTIVATED" else "✅ MESH SILENCE DEACTIVATED"
             Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
             updateMeshHealth()
@@ -75,7 +74,7 @@ class DashboardFragment : Fragment() {
         btnBroadcastEvacOrder.setOnClickListener {
             val dashActivity = activity as? DashboardActivity ?: return@setOnClickListener
             val cmdName = if (dashActivity.userName.isNotEmpty()) dashActivity.userName else "Barangay Commander"
-            dashActivity.simulationEngine.broadcastEvacuationOrder(cmdName)
+            dashActivity.MeshEngine.broadcastEvacuationOrder(cmdName)
             Toast.makeText(requireContext(), "🚨 MANDATORY EVACUATION ORDER BROADCASTED", Toast.LENGTH_SHORT).show()
             updateMeshHealth()
         }
@@ -123,7 +122,7 @@ class DashboardFragment : Fragment() {
             val text = etContent.text.toString().trim()
             if (text.isNotEmpty()) {
                 val cmdName = if (dashActivity.userName.isNotEmpty()) dashActivity.userName else "Barangay Commander"
-                dashActivity.simulationEngine.postOfficialBulletin(cmdName, text)
+                dashActivity.MeshEngine.postOfficialBulletin(cmdName, text)
                 Toast.makeText(requireContext(), "📢 OFFICIAL BULLETIN BROADCASTED ACROSS MESH", Toast.LENGTH_SHORT).show()
                 updateMeshHealth()
                 dialog.dismiss()
@@ -144,7 +143,7 @@ class DashboardFragment : Fragment() {
         val dashActivity = activity as? DashboardActivity ?: return
 
         // Live Community Bulletin Binding
-        val bulletin = dashActivity.simulationEngine.latestCommunityBulletin
+        val bulletin = dashActivity.MeshEngine.latestCommunityBulletin
         if (bulletin != null) {
             tvBulletinSource.text = "OFFICIAL DISASTER BULLETIN: ${bulletin.first.uppercase()}"
             tvBulletinText.text = "\"${bulletin.second}\""
@@ -154,7 +153,7 @@ class DashboardFragment : Fragment() {
         // Commander Command & Control Panel Visibility
         if (dashActivity.userRole == UserRole.COMMANDER) {
             layoutCommanderControls.visibility = View.VISIBLE
-            val isSilence = dashActivity.simulationEngine.isChannelSilenceActive
+            val isSilence = dashActivity.MeshEngine.isChannelSilenceActive
             btnToggleSilence.text = if (isSilence) {
                 "[ 🔴 SILENCE ACTIVE: TAP TO DEACTIVATE ]"
             } else {
@@ -164,11 +163,11 @@ class DashboardFragment : Fragment() {
             layoutCommanderControls.visibility = View.GONE
         }
 
-        // Use unified SimulationEngine node count (which filters for active & un-stale heartbeats)
-        val count = dashActivity.simulationEngine.getNodeCount()
+        // Use unified MeshEngine node count (which filters for active & un-stale heartbeats)
+        val count = dashActivity.MeshEngine.getNodeCount()
         tvMeshActive.text = getString(R.string.dash_mesh_active, count)
 
-        val activeNodes = dashActivity.simulationEngine.getNodes().filter { it.isOnline }
+        val activeNodes = dashActivity.MeshEngine.getNodes().filter { it.isOnline }
         val nearestLora = activeNodes.filter { it.rssi != null }.maxByOrNull { it.rssi!! }
         if (nearestLora != null) {
             val hopStr = if (nearestLora.hops == 1) "Direct / 1 Hop" else "${nearestLora.hops} Hops"

@@ -1,5 +1,4 @@
-package com.example.resqplug.simulation
-
+package com.example.resqplug.model.data
 enum class UserRole(val displayName: String, val badgeText: String) {
     CITIZEN("Citizen", "[ CITIZEN ]"),
     RESPONDER("First Responder", "[ RESPONDER ]"),

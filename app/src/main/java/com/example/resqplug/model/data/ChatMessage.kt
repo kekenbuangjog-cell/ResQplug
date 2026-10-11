@@ -1,5 +1,4 @@
-package com.example.resqplug.simulation
-
+package com.example.resqplug.model.data
 data class ChatMessage(
     val id: String,
     val sender: String,

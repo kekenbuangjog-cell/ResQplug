@@ -1,5 +1,4 @@
-package com.example.resqplug
-
+package com.example.resqplug.view
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -16,14 +15,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.example.resqplug.R
 import com.example.resqplug.hardware.ResQPlugHardwareBridge
-import com.example.resqplug.simulation.ChatMessage
-import com.example.resqplug.simulation.Priority
-import com.example.resqplug.simulation.SimulationEngine
-import com.example.resqplug.ui.StarfieldView
-import com.example.resqplug.ui.fragments.DashboardFragment
-import com.example.resqplug.ui.fragments.MessagesFragment
-import com.example.resqplug.ui.fragments.SettingsFragment
+import com.example.resqplug.model.data.ChatMessage
+import com.example.resqplug.model.data.Priority
+import com.example.resqplug.model.engine.MeshEngine
+import com.example.resqplug.view.widgets.StarfieldView
+import com.example.resqplug.view.fragments.DashboardFragment
+import com.example.resqplug.view.fragments.MessagesFragment
+import com.example.resqplug.view.fragments.SettingsFragment
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -32,9 +32,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-import com.example.resqplug.simulation.UserRole
+import com.example.resqplug.model.data.UserRole
 
-import com.example.resqplug.ui.fragments.SosHubFragment
+import com.example.resqplug.view.fragments.SosHubFragment
 
 class DashboardActivity : AppCompatActivity() {
 
@@ -109,7 +109,7 @@ class DashboardActivity : AppCompatActivity() {
         }
     }
 
-    val simulationEngine = SimulationEngine {
+    val MeshEngine = MeshEngine {
         runOnUiThread {
             onSimulationUpdated()
         }
@@ -209,7 +209,7 @@ class DashboardActivity : AppCompatActivity() {
         }
 
         // Start real-time Firestore synchronization engine
-        simulationEngine.start(nodeId, userName, userRole)
+        MeshEngine.start(nodeId, userName, userRole)
 
         // Starfield background (8 FPS retro twinkle)
         val starfieldView = findViewById<StarfieldView>(R.id.dashStarfield)
@@ -281,7 +281,7 @@ class DashboardActivity : AppCompatActivity() {
         super.onDestroy()
         ResQPlugHardwareBridge.removeConnectionStateListener(bridgeConnectionListener)
         ResQPlugHardwareBridge.removePacketListener(bridgePacketListener)
-        simulationEngine.stop()
+        MeshEngine.stop()
         markDeviceInactiveInFirestore()
     }
 
@@ -319,7 +319,7 @@ class DashboardActivity : AppCompatActivity() {
         freshnessTickerJob = lifecycleScope.launch {
             while (isActive) {
                 delay(15_000L) // Check node freshness every 15s locally
-                simulationEngine.recheckFreshness()
+                MeshEngine.recheckFreshness()
             }
         }
     }
@@ -427,7 +427,7 @@ class DashboardActivity : AppCompatActivity() {
         val isAuthorizedResponder = (userRole == UserRole.RESPONDER || userRole == UserRole.COMMANDER)
         navSos.visibility = if (isAuthorizedResponder) View.VISIBLE else View.GONE
 
-        val openSosCount = simulationEngine.getOpenSosCount()
+        val openSosCount = MeshEngine.getOpenSosCount()
         tvNavSosIcon.setTextColor(if (tab == Tab.SOS_HUB) alertRed else if (openSosCount > 0) alertRed else inactiveColor)
         tvNavSosText.setTextColor(if (tab == Tab.SOS_HUB) alertRed else inactiveColor)
         tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
@@ -458,7 +458,7 @@ class DashboardActivity : AppCompatActivity() {
         recipientId: String? = null,
         recipientName: String? = null
     ): ChatMessage {
-        val msg = simulationEngine.sendMessage(text, priority, channel, recipientId, recipientName)
+        val msg = MeshEngine.sendMessage(text, priority, channel, recipientId, recipientName)
         val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
         if (currentFrag is MessagesFragment) {
             currentFrag.refreshMeshComms()
@@ -467,7 +467,7 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun onSimulationUpdated() {
-        val openSosCount = simulationEngine.getOpenSosCount()
+        val openSosCount = MeshEngine.getOpenSosCount()
         tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
 
         val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
@@ -497,7 +497,7 @@ class DashboardActivity : AppCompatActivity() {
                 getSharedPreferences("resqplug_prefs", MODE_PRIVATE).edit()
                     .putString("USER_NAME", name)
                     .apply()
-                simulationEngine.setUserName(name)
+                MeshEngine.setUserName(name)
                 updateUserNameInFirestore(name)
 
                 val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
@@ -540,7 +540,7 @@ class DashboardActivity : AppCompatActivity() {
                 getSharedPreferences("resqplug_prefs", MODE_PRIVATE).edit()
                     .putString("USER_NAME", name)
                     .apply()
-                simulationEngine.setUserName(name)
+                MeshEngine.setUserName(name)
                 updateUserNameInFirestore(name)
 
                 val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
@@ -623,7 +623,7 @@ class DashboardActivity : AppCompatActivity() {
         getSharedPreferences("resqplug_prefs", MODE_PRIVATE).edit()
             .putString("USER_ROLE", role.name)
             .apply()
-        simulationEngine.setUserRole(role)
+        MeshEngine.setUserRole(role)
         updateUserRoleInFirestore(role)
 
         // If downgraded to Citizen while currently on SOS Hub tab, redirect to Dashboard

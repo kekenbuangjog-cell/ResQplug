@@ -1,5 +1,4 @@
-package com.example.resqplug
-
+package com.example.resqplug.view
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -24,8 +23,9 @@ import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.resqplug.R
 import com.example.resqplug.hardware.ResQPlugHardwareBridge
-import com.example.resqplug.ui.StarfieldView
+import com.example.resqplug.view.widgets.StarfieldView
 import com.example.resqplug.usb.UsbConnectionReceiver
 import com.example.resqplug.usb.UsbDeviceHelper
 import com.google.firebase.firestore.FieldValue

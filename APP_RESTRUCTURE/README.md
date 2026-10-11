@@ -70,7 +70,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 | Phase | Name | State |
 |---|---|---|
 | 0 | Baseline + scaffolding | 🟡 build + baseline recorded 2026-10-11 · hardware gate (0.2) deferred |
-| 1 | Mechanical moves | ⬜ not started |
+| 1 | Mechanical moves | ✅ **done 2026-10-11** — 16 files moved, no behaviour change |
 | 2 | Transport + OTG honesty fix | ⬜ not started |
 | 3 | Delete `activity7/` | ⬜ not started |
 | 4 | Extract repositories | ⬜ not started |
@@ -83,19 +83,39 @@ Update this table as you go. [`TASKS.md`](TASKS.md) holds the detail,
 
 ---
 
-## What's been verified against the real source tree
+## Where the tree stands after Phase 1
 
-Checked 2026-10-11, before any code moved. Three gaps in the original draft
-were found and patched into `TASKS.md`:
+```
+com.example.resqplug/
+├── model/
+│   ├── data/          MeshNode · ChatMessage · SosIncident · UserRole
+│   │                  (+ Priority, TriageStatus — enums inside those files)
+│   └── engine/        MeshEngine.kt          (686 lines, was SimulationEngine)
+├── presenter/         (empty — Phase 5)
+├── view/
+│   ├── MainActivity.kt · DashboardActivity.kt
+│   ├── adapters/      ActiveContact · Conversation · Message · SosIncident
+│   ├── fragments/     Dashboard · Messages · Settings · SosHub
+│   └── widgets/       StarfieldView
+├── activity7/         (untouched until Phase 3)
+├── bluetooth/  hardware/  usb/    (untouched until Phase 2)
+```
 
-| Gap | Cost of missing it |
-|---|---|
-| `MainActivity:100-102` launches `activity7`; the button lives in `activity_main.xml:100-117` | **Phase 3 would not compile** |
-| `SimulationEngine` uses 4 data classes with **zero** imports, 44 usages | **Phase 1.2 would not compile** |
-| Manifest `.MainActivity` / `.DashboardActivity` resolve against `namespace` | **Phase 1.6 would not launch** |
+**32 files · 5,367 lines** — same 32 files as baseline, +8 lines, and all 8 are
+imports the compiler demanded. Nothing was added, removed or rewritten.
 
-Confirmed accurate: every cited Firestore line number, all 3 manifest entries,
-all 5 activity7 layouts, and `FirebaseAuth` confined to `LedRepository.kt`.
+### Four things the compiler caught that the plan didn't
+
+| # | Gap | Cost of missing it |
+|---|---|---|
+| 1 | `SimulationEngine` used 4 data classes with **zero** imports | Phase 1.2 fails |
+| 2 | `Priority` hides in `ChatMessage.kt:18`, `TriageStatus` in `SosIncident.kt:2` | 5 files fail |
+| 3 | `ConversationItem` hides inside `ConversationAdapter.kt:14` | 1 file fails |
+| 4 | **`R` is generated in the `namespace` package** — Activities moving to `view/` lose implicit access | Phase 1.6 fails |
+
+Gap 4 is the one worth remembering. Every file that leaves
+`com.example.resqplug` needs `import com.example.resqplug.R`. The fragments
+already had it; the Activities never needed it until now.
 
 ---
 

@@ -1,5 +1,4 @@
-package com.example.resqplug.simulation
-
+package com.example.resqplug.model.data
 data class MeshNode(
     val id: String,
     var name: String,

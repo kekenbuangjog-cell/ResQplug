@@ -1,5 +1,4 @@
-package com.example.resqplug.ui
-
+package com.example.resqplug.view.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,11 +6,11 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.resqplug.R
-import com.example.resqplug.simulation.ChatMessage
-import com.example.resqplug.simulation.Priority
+import com.example.resqplug.model.data.ChatMessage
+import com.example.resqplug.model.data.Priority
 
 import android.graphics.Color
-import com.example.resqplug.simulation.UserRole
+import com.example.resqplug.model.data.UserRole
 
 class MessageAdapter(private var messages: List<ChatMessage>) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {

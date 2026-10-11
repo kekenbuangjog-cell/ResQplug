@@ -1,18 +1,17 @@
-package com.example.resqplug.ui.fragments
-
+package com.example.resqplug.view.fragments
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import com.example.resqplug.DashboardActivity
+import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
 
 import android.widget.Button
 import android.widget.EditText
 import androidx.core.content.ContextCompat
-import com.example.resqplug.simulation.UserRole
+import com.example.resqplug.model.data.UserRole
 
 class SettingsFragment : Fragment() {
 

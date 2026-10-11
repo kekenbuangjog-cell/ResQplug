@@ -1,5 +1,4 @@
-package com.example.resqplug.ui
-
+package com.example.resqplug.view.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,9 +6,9 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.resqplug.R
-import com.example.resqplug.simulation.MeshNode
+import com.example.resqplug.model.data.MeshNode
 
-import com.example.resqplug.simulation.UserRole
+import com.example.resqplug.model.data.UserRole
 
 class ActiveContactAdapter(
     private var contacts: List<MeshNode>,
