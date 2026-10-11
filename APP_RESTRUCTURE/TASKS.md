@@ -225,7 +225,7 @@ each of its five layouts is referenced by exactly one of its own files.
       - APK **10,403,848 bytes (9.92 MB)**, down 56,559 from Phase 2
       - 3 warnings, all pre-existing Android deprecations, none introduced here
       - *app launches; Bluetooth connects — **runtime pending 0.2***
-- [ ] **3.7** Commit Phase 3
+- [x] **3.7** Commit Phase 3
 
 > The `!` marks a breaking removal. Note in the body that `FirebaseAuth` is
 > consequently absent — it was never used by the product code.
