@@ -69,7 +69,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 
 | Phase | Name | State |
 |---|---|---|
-| 0 | Baseline + scaffolding | ⬜ not started |
+| 0 | Baseline + scaffolding | 🟡 build + baseline recorded 2026-10-11 · hardware gate (0.2) deferred |
 | 1 | Mechanical moves | ⬜ not started |
 | 2 | Transport + OTG honesty fix | ⬜ not started |
 | 3 | Delete `activity7/` | ⬜ not started |
@@ -78,8 +78,25 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 | 6 | Thin the views | ⬜ not started |
 | 7 | Verify + hardware regression | ⬜ not started |
 
-Update this table as you go. [`TASKS.md`](TASKS.md) holds the detail.
+Update this table as you go. [`TASKS.md`](TASKS.md) holds the detail,
+[`BASELINE.md`](BASELINE.md) holds the starting point everything is measured against.
 
 ---
 
-*Created 2026-10-10 · ResQPlug Capstone 2026–2027 · University of Cebu Banilad*
+## What's been verified against the real source tree
+
+Checked 2026-10-11, before any code moved. Three gaps in the original draft
+were found and patched into `TASKS.md`:
+
+| Gap | Cost of missing it |
+|---|---|
+| `MainActivity:100-102` launches `activity7`; the button lives in `activity_main.xml:100-117` | **Phase 3 would not compile** |
+| `SimulationEngine` uses 4 data classes with **zero** imports, 44 usages | **Phase 1.2 would not compile** |
+| Manifest `.MainActivity` / `.DashboardActivity` resolve against `namespace` | **Phase 1.6 would not launch** |
+
+Confirmed accurate: every cited Firestore line number, all 3 manifest entries,
+all 5 activity7 layouts, and `FirebaseAuth` confined to `LedRepository.kt`.
+
+---
+
+*Created 2026-10-10 · updated 2026-10-11 · ResQPlug Capstone 2026–2027 · University of Cebu Banilad*

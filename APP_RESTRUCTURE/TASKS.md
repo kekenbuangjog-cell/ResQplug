@@ -20,17 +20,29 @@ Phase  7  verify + hardware regression
 
 Nothing here changes app code.
 
-- [ ] **0.1** Record a clean baseline build
-      - Run `gradlew assembleDebug`
-      - **Verify:** build succeeds; note the APK path and size
+> **Plan patched 2026-10-11.** Verification against the real source tree found
+> three things the original draft missed:
+> 1. `activity7/` is reachable from `MainActivity` — new task **3.0**
+> 2. `SimulationEngine` uses 4 data classes with no imports — new note on **1.2**
+> 3. `SimulationEngine` now moves in **1.7**, not 5.5
+>
+> Also confirmed accurate: all cited Firestore line numbers (`:288 :563 :590
+> :606 :645` / `:577`), the 3 manifest entries, the 5 layout names, and
+> `FirebaseAuth` confined to `LedRepository.kt`.
+
+- [x] **0.1** Record a clean baseline build — ✅ **2026-10-11 12:52**
+      - `gradlew assembleDebug` → **BUILD SUCCESSFUL** in 1m 24s
+      - APK `app\build\outputs\apk\debug\app-debug.apk` — **10,458,756 bytes (9.97 MB)**
+      - 32 source files · **5,359 lines** — matches `MIGRATION_MAP.md` exactly
 - [ ] **0.2** Confirm the app still installs and the Bluetooth link still works
       - Install, pair to `ResQPlug-POD-C8E720`, send a test message
       - **Verify:** `[RX:…DATA:[MSG:…]]` appears on Node 2's serial (COM3)
-- [ ] **0.3** Capture `git status` and `git log --oneline -3` into this folder
-      - **Verify:** a known-good starting commit is written down
-- [ ] **0.4** Create `APP_RESTRUCTURE/` (this folder) — **done 2026-10-10**
-- [ ] **0.5** Add `APP_RESTRUCTURE/` to the repo and commit
-      - **Verify:** `git status` clean
+      - 🟡 **DEFERRED 2026-10-11** — hardware not on the desk. Reason recorded in
+        [`BASELINE.md`](BASELINE.md). **Must run before Phase 7.4.**
+- [x] **0.3** Capture `git status` and `git log --oneline -3` into this folder — ✅ **2026-10-11**
+      - [`BASELINE.md`](BASELINE.md) — commit head, build result, full 32-file inventory
+- [ ] **0.4** Create `APP_RESTRUCTURE/` (this folder) — ✅ **done 2026-10-10**
+- [ ] **0.5** Add `APP_RESTRUCTURE/` to the repo and commit — ✅ **done 2026-10-10, `6dbda22`**
 
 ---
 
@@ -47,23 +59,53 @@ in a later phase.
       - **Verify:** folders exist, project still builds
 - [ ] **1.2** Move data classes → `model/data/`
       - `simulation/MeshNode.kt`, `ChatMessage.kt`, `SosIncident.kt`, `UserRole.kt`
+      - ⚠ **`SimulationEngine.kt` uses all four with ZERO imports** — 44
+        usages (`MeshNode` 11, `ChatMessage` 10, `SosIncident` 5, `UserRole` 18).
+        It resolves them by same-package today. **Add 4 imports or the build
+        breaks.**
+      - Rewrite **14 import lines across 8 files**: `DashboardActivity`,
+        `ActiveContactAdapter`, `ConversationAdapter`, `MessageAdapter`,
+        `SosIncidentAdapter`, `DashboardFragment`, `MessagesFragment`,
+        `SettingsFragment` — `…simulation.X` → `…model.data.X`
       - **Verify:** compiles
 - [ ] **1.3** Move adapters → `view/adapters/`
       - `ui/ActiveContactAdapter.kt`, `ConversationAdapter.kt`,
         `MessageAdapter.kt`, `SosIncidentAdapter.kt`
+      - Rewrite their imports in `DashboardActivity`, `MainActivity`,
+        `MessagesFragment`, `SosHubFragment` — `…ui.X` → `…view.adapters.X`
       - **Verify:** compiles
 - [ ] **1.4** Move `ui/StarfieldView.kt` → `view/widgets/`
+      - Same four files import it — `…ui.StarfieldView` → `…view.widgets.StarfieldView`
       - **Verify:** compiles; starfield still renders on both screens
 - [ ] **1.5** Move fragments → `view/fragments/`
       - `ui/fragments/DashboardFragment.kt`, `MessagesFragment.kt`,
         `SettingsFragment.kt`, `SosHubFragment.kt`
+      - Rewrite the 4 imports in `DashboardActivity` — `…ui.fragments.X` → `…view.fragments.X`
+      - Adapters already carry their own imports (verified 1 each) — no
+        same-package surprises here
       - **Verify:** compiles; all four tabs still open
 - [ ] **1.6** Move `MainActivity.kt` and `DashboardActivity.kt` → `view/`
-      - Update `AndroidManifest.xml` activity names
+      - ⚠ `AndroidManifest.xml:31` `.MainActivity` and `:48` `.DashboardActivity`
+        resolve against `namespace = "com.example.resqplug"`
+        (`app/build.gradle.kts:8`) → must become `.view.MainActivity` /
+        `.view.DashboardActivity`
+      - Also `tools:context=".MainActivity"` (`activity_main.xml:9`) and
+        `tools:context=".DashboardActivity"` (`activity_dashboard.xml:9`) —
+        lint only, not compilation, but update them
+      - The two Activities reference each other (`MainActivity:521`) **without
+        an import** — they move together into `view/`, so same-package still
+        holds. No import needed.
       - **Verify:** compiles; app launches; **manifest points at new paths**
-- [ ] **1.7** Delete the now-empty `ui/` package
-      - **Verify:** `ui/` gone; compiles
-- [ ] **1.8** Commit Phase 1
+- [ ] **1.7** Move `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`
+      - **Moved into Phase 1 by decision 2026-10-11.** Originally task 5.5.
+        Leaving one file in `simulation/` for four phases was untidy; killing
+        the package here leaves a clean three-package tree.
+      - **Rename only.** The 686-line split is still task **5.6**.
+      - Its `import …hardware.ResQPlugHardwareBridge` is untouched (Phase 2).
+      - **Verify:** compiles; `[RX:…]` packets still parse at runtime
+- [ ] **1.8** Delete the now-empty `ui/` and `simulation/` packages
+      - **Verify:** both gone; compiles
+- [ ] **1.9** Commit Phase 1
       - Message shape: `refactor(app): move data, adapters, fragments and views into MVP packages`
 
 > **Stop and run the Bluetooth test** if anything felt uncertain. Cheap now,
@@ -105,6 +147,17 @@ in a later phase.
 Verified 2026-10-10: `FirebaseAuth` appears nowhere outside this package, and
 each of its five layouts is referenced by exactly one of its own files.
 
+> **Gap found 2026-10-11:** `activity7/` is *not* fully self-contained.
+> `MainActivity.kt:100-102` has a button that launches it, and
+> `activity_main.xml:100-117` holds that button. Task **3.0** below removes
+> both — without it, Phase 3 fails to compile.
+
+- [ ] **3.0** Cut the Activity 7 entry point out of the main app ⚠ **do this first**
+      - `MainActivity.kt:99-104` — delete the `btnActivity7` handler
+        (comment, `findViewById`, `setOnClickListener`, `Intent`, `startActivity`)
+      - `activity_main.xml:100-117` — delete the `<Button android:id="@+id/btnActivity7">` block
+      - **Verify:** compiles; the "[ELDROID ACTIVITY 7.0]" button is gone from
+        screen 1; nothing else on that screen moved
 - [ ] **3.1** Delete the package `activity7/` (12 files)
 - [ ] **3.2** Delete its layouts
       - `activity_led.xml`, `activity_a7_login.xml`, `activity_a7_connection.xml`,
@@ -113,9 +166,12 @@ each of its five layouts is referenced by exactly one of its own files.
       - `.activity7.Activity7AuthActivity`, `.activity7.Activity7ConnectionActivity`,
         `.activity7.LedActivity`
 - [ ] **3.4** Delete `R.string` entries used only by those layouts
-      - **Verify:** `strings.xml` has no unused `a7_`/`led_` leftovers
+      - **Verified 2026-10-11: no `a7_` or `led_` strings exist** in
+        `strings.xml` (53 entries checked). Text is inlined in the layouts.
+        This task is a no-op — confirm and tick.
 - [ ] **3.5** Delete the LED-only Firebase path if now orphaned
-      - `activities/esp32_led_control` writes — check none remain
+      - `activities/esp32_led_control` writes — **1 reference, at
+        `LedRepository.kt:36`**, which Phase 3.1 deletes with the package
       - **Verify:** `grep -r "esp32_led_control"` returns nothing
 - [ ] **3.6** Compiles and launches; Bluetooth still connects
 - [ ] **3.7** Commit Phase 3
@@ -177,8 +233,8 @@ Now the logic has somewhere to go, because the repositories exist.
 - [ ] **5.4** Create `presenter/SosContract.kt` + `SosPresenter.kt`
       - Move: SOS raise/resolve, responder-only gating
       - **Verify:** compiles
-- [ ] **5.5** Rename `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`
-      - **Rename only in this task.** No restructuring of its 686 lines yet
+- [ ] **5.5** ~~Rename `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`~~
+      - **DONE in Phase 1.7** (decision 2026-10-11). Renamed during the move.
       - **Verify:** compiles; `[RX:…]` packets still parse
 - [ ] **5.6** Break `MeshEngine` into focused collaborators
       - Suggested split: `PacketParser`, `SeenCache`, `TxQueue`, `MeshRelay`
