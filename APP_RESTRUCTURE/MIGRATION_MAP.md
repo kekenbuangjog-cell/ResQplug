@@ -11,11 +11,16 @@ Baseline:  32 Kotlin files · 5,359 lines
 Use this as the lookup table when you can't find something. Update the
 **Status** column as phases complete.
 
-> **Status updated 2026-10-11**, after Phases 1 and 2. Twenty files have moved
-> and their rows now read ✅. Three line counts drifted — the compiler demanded
-> eight new imports — and are corrected below, marked *(+n imports)*. Every
-> other file is byte-identical to the 2026-10-10 snapshot, which is the proof
-> the moves were clean.
+> **Status updated 2026-10-11**, after Phases 1, 2 and 3. Twenty files have
+> moved and their rows now read ✅. Three line counts drifted — the compiler
+> demanded eight new imports — and are corrected below, marked *(+n imports)*.
+> Every other file is byte-identical to the 2026-10-10 snapshot, which is the
+> proof the moves were clean.
+>
+> **Phase 3 deleted 12 files and 1,568 lines.** The tree is down from 32
+> files / 5,367 lines to **20 files / 3,799 lines**, and holds exactly the
+> three top-level packages the blueprint wanted: `model/`, `presenter/`,
+> `view/`. That was supposed to take until Phase 6.
 
 ---
 
@@ -23,57 +28,70 @@ Use this as the lookup table when you can't find something. Update the
 
 | Destination | Files | Lines | Phase | Status |
 |---|---:|---:|---|---|
-| **DELETED** (`activity7/`) | 12 | 1,562 | 3 | ⬜ pending |
+| **DELETED** (`activity7/`) | 12 | 1,562 | 3 | ✅ deleted Phase 3.1 |
 | `model/data/` | 4 | 62 | 1 | ✅ done |
 | `model/engine/` | 1 | 692 *(+6)* | 1 | ✅ done |
 | `model/repository/` | 3 *(new)* | *(extracted)* | 4 | ⬜ pending |
 | `model/transport/` | 4 | 528 | 2 | ✅ done |
 | `presenter/` | 8 *(new)* | *(extracted)* | 5 | ⬜ pending |
-| `view/` *(moved 1, thinned 6)* | 2 | 1,151 *(+2)* → ~350 | 6 | ✅ moved · ⬜ thin |
+| `view/` *(moved 1, thinned 6)* | 2 | 1,145 *(baseline 1,149)* → ~350 | 6 | ✅ moved · ⬜ thin |
 | `view/fragments/` | 4 | 700 | 1 | ✅ done |
 | `view/adapters/` | 4 | 432 | 1 | ✅ done |
 | `view/widgets/` | 1 | 240 | 1 | ✅ done |
-| **Total** | **32** | **5,367** | | **20 moved · 12 pending** |
+| **Remaining total** | **20** | **3,799** | | |
 
 > `model/engine/` moved in **Phase 1.7**, not Phase 5 — see the note on task
 > 1.7 in [`TASKS.md`](TASKS.md). The 5.6 split is unaffected.
 
 ---
 
-## DELETED — `activity7/` (Phase 3) · 12 files · 1,562 lines
+## DELETED — `activity7/` (Phase 3) · 12 files · 1,562 lines ✅ **gone 2026-10-11**
 
 The LED/Firebase coursework package. Pattern borrowed, package removed.
 `FirebaseAuth` appears nowhere else — verified 2026-10-10.
 
 | Old path | Lines | Status |
 |---|---:|---|
-| `activity7/Activity7AuthActivity.kt` | 148 | ⬜ delete |
-| `activity7/Activity7ConnectionActivity.kt` | 225 | ⬜ delete |
-| `activity7/AuthContract.kt` | 19 | ⬜ delete |
-| `activity7/AuthPresenter.kt` | 110 | ⬜ delete |
-| `activity7/ConnectionContract.kt` | 32 | ⬜ delete |
-| `activity7/ConnectionPresenter.kt` | 98 | ⬜ delete |
-| `activity7/DeviceScanAdapter.kt` | 39 | ⬜ delete |
-| `activity7/HardwareSessionManager.kt` | 137 | ⬜ delete |
-| `activity7/LedActivity.kt` | 227 | ⬜ delete |
-| `activity7/LedContract.kt` | 27 | ⬜ delete |
-| `activity7/LedPresenter.kt` | 189 | ⬜ delete |
-| `activity7/LedRepository.kt` | 311 | ⬜ delete |
+| `activity7/Activity7AuthActivity.kt` | 148 | 🗑 deleted Phase 3.1 |
+| `activity7/Activity7ConnectionActivity.kt` | 225 | 🗑 deleted Phase 3.1 |
+| `activity7/AuthContract.kt` | 19 | 🗑 deleted Phase 3.1 |
+| `activity7/AuthPresenter.kt` | 110 | 🗑 deleted Phase 3.1 |
+| `activity7/ConnectionContract.kt` | 32 | 🗑 deleted Phase 3.1 |
+| `activity7/ConnectionPresenter.kt` | 98 | 🗑 deleted Phase 3.1 |
+| `activity7/DeviceScanAdapter.kt` | 39 | 🗑 deleted Phase 3.1 |
+| `activity7/HardwareSessionManager.kt` | 137 | 🗑 deleted Phase 3.1 |
+| `activity7/LedActivity.kt` | 227 | 🗑 deleted Phase 3.1 |
+| `activity7/LedContract.kt` | 27 | 🗑 deleted Phase 3.1 |
+| `activity7/LedPresenter.kt` | 189 | 🗑 deleted Phase 3.1 |
+| `activity7/LedRepository.kt` | 311 | 🗑 deleted Phase 3.1 |
 
-### Layouts deleted with it (5)
+### Layouts — **4 of 5 deleted**
 
 | Old path | Referenced by | Status |
 |---|---|---|
-| `res/layout/activity_led.xml` | `LedActivity` only | ⬜ delete |
-| `res/layout/activity_a7_login.xml` | `Activity7AuthActivity` only | ⬜ delete |
-| `res/layout/activity_a7_connection.xml` | `Activity7ConnectionActivity` only | ⬜ delete |
-| `res/layout/item_a7_bluetooth_device.xml` | `DeviceScanAdapter` only | ⬜ delete |
-| `res/layout/dialog_clearance_success.xml` | activity7 only | ⬜ delete |
+| `res/layout/activity_led.xml` | `LedActivity` only | 🗑 deleted Phase 3.2 |
+| `res/layout/activity_a7_login.xml` | `Activity7AuthActivity` only | 🗑 deleted Phase 3.2 |
+| `res/layout/activity_a7_connection.xml` | `Activity7ConnectionActivity` only | 🗑 deleted Phase 3.2 |
+| `res/layout/item_a7_bluetooth_device.xml` | `DeviceScanAdapter` only | 🗑 deleted Phase 3.2 |
+| `res/layout/dialog_clearance_success.xml` | ~~activity7 only~~ **also `SettingsFragment.kt:88`** | ✅ **kept** |
 
-### Manifest entries removed (3)
+> **The plan was wrong about the fifth layout.** It listed
+> `dialog_clearance_success.xml` as *"activity7 only"*. It is not —
+> `SettingsFragment.kt:88` inflates it in `showClearanceSuccessDialog()`,
+> ResQPlug's own role-activation dialog for RESPONDER / COMMANDER / CITIZEN.
+> It also needs `badge_role_responder` / `_commander` / `_citizen`, all still
+> present. The layout was restored and the build recovered.
+>
+> The original audit grepped for these layouts *inside* `activity7/` and
+> concluded nobody else used them. It never grepped *outward* from the product
+> code — a one-directional check. **`"nothing in X references Y"` is not the
+> same claim as `"nothing outside X references Y"`.** The other four were
+> re-checked outward after this and are genuinely activity7-only.
+
+### Manifest entries removed — ✅ **3 of 3**
 
 `.activity7.Activity7AuthActivity` · `.activity7.Activity7ConnectionActivity` ·
-`.activity7.LedActivity`
+`.activity7.LedActivity`. The manifest now declares **2 activities**.
 
 ---
 
@@ -203,7 +221,7 @@ All new. One Contract + one Presenter per screen.
 
 | Old path | New path | Lines | Target | Status |
 |---|---|---:|---|---|
-| `MainActivity.kt` | `view/MainActivity.kt` | 567 *(was 566)* | ~150 | ✅ moved Phase 1.6 · ⬜ thin Phase 6 |
+| `MainActivity.kt` | `view/MainActivity.kt` | 561 *(566 → +1 R → −6 in 3.0)* | ~150 | ✅ moved · ⬜ thin Phase 6 |
 | `DashboardActivity.kt` | `view/DashboardActivity.kt` | 584 *(was 583)* | ~200 | ✅ moved Phase 1.6 · ⬜ thin Phase 6 |
 
 **+1 line each** is `import com.example.resqplug.R`. `R` is generated in the
@@ -262,21 +280,22 @@ see task 1.4 in [`TASKS.md`](TASKS.md).
 
 | Package | Files | Goes to | Status |
 |---|---:|---|---|
-| `activity7/` | 12 | **deleted** | ⬜ Phase 3 |
+| `activity7/` | 12 | **deleted** | ✅ **gone** Phase 3.1 |
 | `simulation/` | 5 | `model/data/` (4) + `model/engine/` (1) | ✅ **gone** |
 | `hardware/` | 1 | `model/transport/` | ✅ **gone** |
 | `bluetooth/` | 1 | `model/transport/` | ✅ **gone** |
 | `usb/` | 2 | `model/transport/` | ✅ **gone** |
 | `ui/` | 9 | `view/fragments/` (4) + `view/adapters/` (4) + `view/widgets/` (1) | ✅ **gone** |
 
-Five of the six are already gone. Only `activity7/` remains, and Phase 3.1
-takes it.
+**All six are gone.** Every legacy package has been eliminated.
 
-The tree currently holds **four** top-level packages — `model/`, `presenter/`,
-`view/`, `activity7/`. Phase 3.1 reduces that to the three the blueprint wants:
-`model/`, `presenter/`, `view/`.
+The tree now holds exactly the **three** top-level packages the blueprint
+wanted — `model/`, `presenter/`, `view/` — and it has held them since Phase 3,
+three phases earlier than planned. Only their internal subdivision remains:
+`presenter/` is still empty, waiting on Phase 5.
 
 ---
 
-*Snapshot 2026-10-10 · status updated 2026-10-11 after Phases 1–2
-(commits `c54eb9c`, `2326053`, `ff34b52`, `e198f95`) · ResQPlug Capstone 2026–2027*
+*Snapshot 2026-10-10 · status updated 2026-10-11 after Phases 1–3
+(commits `c54eb9c`, `2326053`, `ff34b52`, `e198f95`, `ff0ba10`)
+· ResQPlug Capstone 2026–2027*

@@ -95,13 +95,6 @@ class MainActivity : AppCompatActivity() {
                 showTestOverrideDialog(tvSearchingStatus, tvDeviceId)
             }
         }
-
-        // Handle Dedicated ELDROID Activity 7.0 Button (Screen 1: Authentication Gate)
-        val btnActivity7 = findViewById<Button>(R.id.btnActivity7)
-        btnActivity7?.setOnClickListener {
-            val intent = Intent(this, com.example.resqplug.activity7.Activity7AuthActivity::class.java)
-            startActivity(intent)
-        }
     }
 
     override fun onStart() {

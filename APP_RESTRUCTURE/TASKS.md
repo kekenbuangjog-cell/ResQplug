@@ -183,32 +183,49 @@ each of its five layouts is referenced by exactly one of its own files.
 > **Gap found 2026-10-11:** `activity7/` is *not* fully self-contained.
 > `MainActivity.kt:100-102` has a button that launches it, and
 > `activity_main.xml:100-117` holds that button. Task **3.0** below removes
-> both — without it, Phase 3 fails to compile.
+> both - without it, Phase 3 fails to compile.
+>
+> **Gap 5 found 2026-10-11, during Phase 3.2:** the plan listed
+> `dialog_clearance_success.xml` as *"activity7 only"*. It is not.
+> `SettingsFragment.kt:88` inflates it in `showClearanceSuccessDialog()` —
+> ResQPlug's own role-activation dialog for RESPONDER / COMMANDER / CITIZEN,
+> which also needs `badge_role_responder` / `_commander` / `_citizen`.
+> **The layout was restored; only four of the five were deleted.** The
+> remaining four were re-checked and are genuinely activity7-only.
+>
+> Root cause: the original audit grepped for the layouts *inside* `activity7/`
+> and concluded no one else used them. It never grepped *outward* from the
+> product code. A one-directional check. Worth remembering for Phase 4-6:
+> "nothing in X references Y" is not the same claim as "nothing outside X
+> references Y".
 
-- [ ] **3.0** Cut the Activity 7 entry point out of the main app ⚠ **do this first**
-      - `MainActivity.kt:99-104` — delete the `btnActivity7` handler
+- [x] **3.0** Cut the Activity 7 entry point out of the main app — ✅ **2026-10-11**
+      - `MainActivity.kt:99-104` - deleted the `btnActivity7` handler
         (comment, `findViewById`, `setOnClickListener`, `Intent`, `startActivity`)
-      - `activity_main.xml:100-117` — delete the `<Button android:id="@+id/btnActivity7">` block
-      - **Verify:** compiles; the "[ELDROID ACTIVITY 7.0]" button is gone from
-        screen 1; nothing else on that screen moved
-- [ ] **3.1** Delete the package `activity7/` (12 files)
-- [ ] **3.2** Delete its layouts
-      - `activity_led.xml`, `activity_a7_login.xml`, `activity_a7_connection.xml`,
-        `item_a7_bluetooth_device.xml`, `dialog_clearance_success.xml`
-- [ ] **3.3** Remove its three manifest entries
+      - `activity_main.xml:100-112` - deleted the `<Button android:id="@+id/btnActivity7">` block
+      - `Button` and `Intent` imports **kept** — still used at 5 other sites
+      - **Verify:** compiles — ✅ · the `[ 💡 ELDROID ACTIVITY 7.0 ]` button is gone
+- [x] **3.1** Delete the package `activity7/` — ✅ **12 files · 1,562 lines**
+- [x] **3.2** Delete its layouts — ✅ **4 of 5** · **see Gap 5**
+      - Deleted: `activity_led.xml`, `activity_a7_login.xml`,
+        `activity_a7_connection.xml`, `item_a7_bluetooth_device.xml`
+      - **Restored:** `dialog_clearance_success.xml` — used by
+        `SettingsFragment.kt:88`
+- [x] **3.3** Remove its three manifest entries — ✅ **2026-10-11**
       - `.activity7.Activity7AuthActivity`, `.activity7.Activity7ConnectionActivity`,
-        `.activity7.LedActivity`
-- [ ] **3.4** Delete `R.string` entries used only by those layouts
-      - **Verified 2026-10-11: no `a7_` or `led_` strings exist** in
-        `strings.xml` (53 entries checked). Text is inlined in the layouts.
-        This task is a no-op — confirm and tick.
-- [ ] **3.5** Delete the LED-only Firebase path if now orphaned
-      - `activities/esp32_led_control` writes — **1 reference, at
-        `LedRepository.kt:36`**, which Phase 3.1 deletes with the package
-      - **Verify:** `grep -r "esp32_led_control"` returns nothing
-- [ ] **3.6** Compiles and launches; Bluetooth still connects
+        `.activity7.LedActivity` — manifest now holds **2 activities**
+- [x] **3.4** Delete `R.string` entries used only by those layouts — ✅ **no-op**
+      - Re-verified 2026-10-11: no `a7_`, `led_`, `eldroid` or `Activity7`
+        string exists in `strings.xml`. Text is inlined in the layouts.
+- [x] **3.5** Delete the LED-only Firebase path if now orphaned — ✅ **confirmed gone**
+      - `grep -r "esp32_led_control"` returns **nothing**
+      - `FirebaseAuth` is now **entirely absent** from the app
+- [x] **3.6** Compiles — ✅ **2026-10-11 · `clean assembleDebug` BUILD SUCCESSFUL**
+      - 20 files · **3,799 lines** (was 32 · 5,367) — **12 files · 1,568 lines gone**
+      - APK **10,403,848 bytes (9.92 MB)**, down 56,559 from Phase 2
+      - 3 warnings, all pre-existing Android deprecations, none introduced here
+      - *app launches; Bluetooth connects — **runtime pending 0.2***
 - [ ] **3.7** Commit Phase 3
-      - Message: `refactor(app)!: remove activity7 coursework package (12 files, 1562 lines, 5 layouts, 3 activities)`
 
 > The `!` marks a breaking removal. Note in the body that `FirebaseAuth` is
 > consequently absent — it was never used by the product code.

@@ -155,8 +155,21 @@ Verification against the real source tree found three gaps in the original
 | # | Gap | Consequence if missed | Fixed as |
 |---|---|---|---|
 | 1 | `MainActivity.kt:100-102` launches `activity7`, and `activity_main.xml:100-117` holds the button | **Phase 3 fails to compile** | new task **3.0** |
-| 2 | `SimulationEngine` uses 4 data classes with **zero** imports (44 usages) | **Phase 1.2 fails to compile** | note on **1.2** |
+| 2 | `SimulationEngine` uses 4 data classes with **zero** imports (44 usages) — plus nested `Priority` / `TriageStatus` the plan never listed | **Phase 1.2 fails to compile** | note on **1.2** |
 | 3 | `AndroidManifest` `.MainActivity` / `.DashboardActivity` resolve against `namespace` | **Phase 1.6 fails to launch** | note on **1.6** |
+| 4 | `R` is generated in the namespace package. Anything leaving `com.example.resqplug` loses the implicit reference | **Phase 1.6 fails to compile** | `+1 R import` each in `MainActivity`, `DashboardActivity` |
+| 5 | `dialog_clearance_success.xml` was listed *"activity7 only"* but `SettingsFragment.kt:88` inflates it — ResQPlug's own role-activation dialog | **Phase 3.2 failed to build** | layout **restored**, 4 of 5 deleted |
+
+Gaps **1–4** were caught by reading the source before touching it. Gap **5**
+was caught the expensive way — by the compiler, after the deletion. The audit
+that produced this plan grepped for those layouts *inside* `activity7/` and
+concluded nothing else used them. It never grepped *outward* from the product
+code.
+
+> **`"nothing in X references Y"` is not the same claim as
+> `"nothing outside X references Y"`.** Every remaining phase extracts code
+> *out of* a package — so the outward check is the one that matters. Phases 4
+> and 5 should be verified in that direction.
 
 ### Confirmed accurate in the original plan
 

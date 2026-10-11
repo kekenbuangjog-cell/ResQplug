@@ -69,10 +69,10 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 
 | Phase | Name | State |
 |---|---|---|
-| 0 | Baseline + scaffolding | 🟡 build + baseline recorded 2026-10-11 · hardware gate (0.2) deferred |
+| 0 | Baseline + scaffolding | 🟡 build + baseline recorded 2026-10-11 · hardware gate (0.2) **re-pointed to after Phase 3** |
 | 1 | Mechanical moves | ✅ **done 2026-10-11** — 16 files moved, no behaviour change |
 | 2 | Transport + OTG honesty fix | ✅ **done 2026-10-11** — 4 files moved, OTG stub now honest, Test Override renamed |
-| 3 | Delete `activity7/` | ⬜ not started |
+| 3 | Delete `activity7/` | ✅ **done 2026-10-11** — 12 files · 1,568 lines removed, `FirebaseAuth` gone, tree now `model/` `presenter/` `view/` |
 | 4 | Extract repositories | ⬜ not started |
 | 5 | Extract presenters | ⬜ not started |
 | 6 | Thin the views | ⬜ not started |
@@ -90,21 +90,22 @@ com.example.resqplug/
 ├── model/
 │   ├── data/          MeshNode · ChatMessage · SosIncident · UserRole
 │   │                  (+ Priority, TriageStatus — enums inside those files)
-│   ├── engine/        MeshEngine.kt                  (686 lines)
+│   ├── engine/        MeshEngine.kt                  (692 — was SimulationEngine)
 │   └── transport/     HardwareBridge.kt              (200 — was ResQPlugHardwareBridge)
 │                      BluetoothTransport.kt          (109 — was BluetoothRadioHelper)
 │                      UsbDeviceHelper.kt · UsbConnectionReceiver.kt
 ├── presenter/         (empty — Phase 5)
-├── view/
-│   ├── MainActivity.kt · DashboardActivity.kt
-│   ├── adapters/      ActiveContact · Conversation · Message · SosIncident
-│   ├── fragments/     Dashboard · Messages · Settings · SosHub
-│   └── widgets/       StarfieldView
-└── activity7/         (12 files — Phase 3 deletes it)
+└── view/
+    ├── MainActivity.kt · DashboardActivity.kt
+    ├── adapters/      ActiveContact · Conversation · Message · SosIncident
+    ├── fragments/     Dashboard · Messages · Settings · SosHub
+    └── widgets/       StarfieldView
 ```
 
-**`hardware/`, `bluetooth/`, `usb/` are gone.** Four top-level packages remain;
-Phase 3 takes it to the three the blueprint wants.
+**`hardware/`, `bluetooth/`, `usb/`, `ui/`, `simulation/` and `activity7/` are all
+gone.** The tree holds exactly the three top-level packages the blueprint wanted
+— and has since Phase 3, three phases early. **20 files · 3,799 lines**, down
+from 32 · 5,367.
 
 ### The one behaviour change so far
 
@@ -119,7 +120,7 @@ Both now return `false`. Bluetooth is unaffected. This is deliberate: a transpor
 that fails loudly beats one that fails silently, especially when the payload is
 an emergency message.
 
-### Five things the compiler caught that the plan didn't
+### Six things the compiler caught that the plan didn't
 
 | # | Gap | Cost of missing it |
 |---|---|---|
@@ -128,10 +129,24 @@ an emergency message.
 | 3 | `ConversationItem` hides inside `ConversationAdapter.kt:14` | 1 file fails |
 | 4 | **`R` is generated in the `namespace` package** — Activities leaving it lose implicit access | Phase 1.6 fails |
 | 5 | **6 fully-qualified inline transport refs with no import** — `MainActivity:44 :71`, `DashboardActivity:84 :85 :136 :223` | Phase 2 fails |
+| 6 | **`dialog_clearance_success.xml` was listed "activity7 only"** — but `SettingsFragment.kt:88` inflates it | **Phase 3.2 failed to build** |
 
-Gap 4 and 5 are the general lessons. Gap 4: moving a file out of the namespace
-package silently breaks every `R` reference. Gap 5: **an import rewrite is not
-enough — search for the fully-qualified name too.**
+Gaps 1–5 were caught by reading the source before touching it. Gap 6 was
+caught the expensive way: by the compiler, after the layout was already
+deleted.
+
+Gaps **4**, **5** and **6** are the general lessons:
+
+- **Gap 4** — moving a file out of the namespace package silently breaks every
+  `R` reference.
+- **Gap 5** — **an import rewrite is not enough.** Search for the
+  fully-qualified name too.
+- **Gap 6** — **`"nothing in X references Y"` is not the same claim as
+  `"nothing outside X references Y"`.** The audit that produced this plan
+  grepped *inside* `activity7/` and concluded its layouts were private. It
+  never grepped outward from the product code. Every remaining phase extracts
+  code *out of* a package, so the outward check is the one that matters —
+  Phases 4 and 5 should be verified in that direction.
 
 ---
 
