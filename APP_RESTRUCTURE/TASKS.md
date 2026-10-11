@@ -105,7 +105,7 @@ in a later phase.
       - **Verify:** compiles; `[RX:…]` packets still parse at runtime
 - [x] **1.8** Delete the now-empty `ui/` and `simulation/` packages
       - **Verify:** both gone; compiles
-- [ ] **1.9** Commit Phase 1
+- [x] **1.9** Commit Phase 1
       - Message shape: `refactor(app): move data, adapters, fragments and views into MVP packages`
 
 > **Stop and run the Bluetooth test** if anything felt uncertain. Cheap now,
