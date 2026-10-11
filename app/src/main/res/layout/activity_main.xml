@@ -9,7 +9,7 @@
     tools:context=".view.MainActivity">
 
     <!-- Starfield Canvas (drawn in code) -->
-    <com.example.resqplug.ui.StarfieldView
+    <com.example.resqplug.view.widgets.StarfieldView
         android:id="@+id/starfieldView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

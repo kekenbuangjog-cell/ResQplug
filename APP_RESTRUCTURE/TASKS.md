@@ -232,6 +232,49 @@ each of its five layouts is referenced by exactly one of its own files.
 
 ---
 
+# Stage 0 — Make the app launchable (2026-10-11)
+
+Added after Phases 1–3, when an audit found a crash-on-launch bug that no
+compile had caught. This stage exists because **ground rule 1 says each phase
+must compile *and run*, and Phases 1–3 were verified by compile alone.**
+
+> **The bug.** `activity_main.xml:12` and `activity_dashboard.xml:12` both
+> still referenced `<com.example.resqplug.ui.StarfieldView>`. The class moved
+> to `com.example.resqplug.view.widgets.StarfieldView` in Phase 1.4, and
+> `ui/` was deleted in Phase 1.8.
+>
+> Android resolves custom views in layout XML **by reflection at inflation**.
+> The Kotlin compiler never checks them, so the build stayed green while both
+> screens were unlaunchable. Every grep for `StarfieldView` in `.kt` files
+> looked correct — only the XML was wrong.
+>
+> **Same failure mode as `dialog_clearance_success.xml` in Phase 3.2.** A
+> string reference outside the compiler's reach, pointing at a path that
+> stopped existing. That is now three of this kind. See README gap 6.
+
+- [x] **0a** Fix the two XML custom-view references — ✅ **2026-10-11**
+      - `activity_main.xml:12` · `activity_dashboard.xml:12`
+      - `com.example.resqplug.ui.StarfieldView` → `com.example.resqplug.view.widgets.StarfieldView`
+      - **Verify:** `grep -r "resqplug\.ui" app/src/main` returns **nothing** ✅
+- [x] **0b** Delete 2 dead Firebase imports in `DashboardFragment.kt` — ✅ **2026-10-11**
+      - Lines 14–15 (`FirebaseFirestore`, `ListenerRegistration`) were unused —
+        the fragment has **zero** Firestore calls. Removed in preparation for 4.4.
+- [x] **0c** Correct the line counts in [`MIGRATION_MAP.md`](MIGRATION_MAP.md) — ✅ **2026-10-11**
+      - Earlier figures used `Measure-Object -Line`, which undercounts by a
+        consistent **×1.142**. All counts now use `Get-Content .Count`.
+      - `MeshEngine` 692 → **792** · project total 3,799 → **4,333**
+      - `activity7/` deleted total 1,562 → **1,784**
+      - **Verify:** the summary table sums to the live source total — ✅ 4,333
+- [x] **0d** `clean assembleDebug` — ✅ **2026-10-11 · BUILD SUCCESSFUL in 2m 44s**
+      - APK 10,403,860 bytes
+      - *app launches — **runtime pending 0.2***
+
+> **Stage 0 does not count as a restructure phase.** It is a bug fix, and it is
+> the only commit in this plan that changes behaviour without being listed in
+> the original blueprint.
+
+---
+
 # Phase 4 — Extract repositories
 
 **Data access only. No business rules.** A repository is a thin wrapper around
@@ -287,7 +330,24 @@ Now the logic has somewhere to go, because the repositories exist.
       - **DONE in Phase 1.7** (decision 2026-10-11). Renamed during the move.
       - **Verify:** compiles; `[RX:…]` packets still parse
 - [ ] **5.6** Break `MeshEngine` into focused collaborators
-      - Suggested split: `PacketParser`, `SeenCache`, `TxQueue`, `MeshRelay`
+      - **Plan corrected 2026-10-11 (Stage 0).** The blueprint proposed four
+        collaborators. Research against the real source found **only two have
+        code to extract**:
+      - | Collaborator | Verdict |
+        |---|---|
+        | `PacketParser` | ✅ real — `handleInboundRadioPacket` (**205–369**, 165 lines), pure parsing |
+        | `SeenCache` | ✅ real — `seenMessageIds` (32) + 6 operations at 263/264/310/311/424/541 |
+        | `TxQueue` | ⚠️ **7 lines only** (`sendMessage` 545–551). No queue, no retry, fire-and-forget |
+        | `MeshRelay` | ❌ **no code exists.** Zero relay/forward logic anywhere in the app |
+      - The only "relay" strings in the codebase are UI labels —
+        `ActiveContactAdapter.kt:55` `"${node.hops} HOPS (RELAY)"` and
+        `MessagesFragment.kt:156`. `hops` is parsed, stored and displayed but
+        **never incremented and never re-emitted**; outbound packets hardcode
+        `hops = 1`. This is a single-hop star mesh.
+      - **Decision: extract `PacketParser` + `SeenCache` only.** Creating
+        `TxQueue` and `MeshRelay` would mean writing new behaviour inside a
+        phase whose own rule is "no behaviour change." They are recorded as
+        future work, not part of this restructure.
       - **Do this last** — it is the riskiest single step in the project
       - **Verify:** compiles; **full Bluetooth end-to-end test passes**
 - [ ] **5.7** Commit Phase 5

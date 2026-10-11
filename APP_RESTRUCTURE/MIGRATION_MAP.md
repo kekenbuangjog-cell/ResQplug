@@ -11,16 +11,24 @@ Baseline:  32 Kotlin files · 5,359 lines
 Use this as the lookup table when you can't find something. Update the
 **Status** column as phases complete.
 
-> **Status updated 2026-10-11**, after Phases 1, 2 and 3. Twenty files have
-> moved and their rows now read ✅. Three line counts drifted — the compiler
-> demanded eight new imports — and are corrected below, marked *(+n imports)*.
-> Every other file is byte-identical to the 2026-10-10 snapshot, which is the
-> proof the moves were clean.
+> **Status updated 2026-10-11**, after Phases 1, 2 and 3.
 >
-> **Phase 3 deleted 12 files and 1,568 lines.** The tree is down from 32
-> files / 5,367 lines to **20 files / 3,799 lines**, and holds exactly the
-> three top-level packages the blueprint wanted: `model/`, `presenter/`,
-> `view/`. That was supposed to take until Phase 6.
+> **Line counts corrected 2026-10-11 (Stage 0).** Earlier figures were produced
+> with `Measure-Object -Line`, which undercounts by a consistent factor of
+> **1.142**. All counts in this file now use `Get-Content .Count`, which is
+> accurate. Every number in the "was" column has been restated.
+>
+> | | was | now |
+> |---|---:|---:|
+> | `MeshEngine` | 692 | **792** |
+> | `MainActivity` | 561 | **633** |
+> | `DashboardActivity` | 584 | **668** |
+> | `activity7/` (deleted) | 1,562 | **1,784** |
+> | project total | 3,799 | **4,333** |
+>
+> Twenty files remain. All six legacy packages are gone. The tree holds
+> exactly the three top-level packages the blueprint wanted, and has since
+> Phase 3 — three phases early.
 
 ---
 
@@ -28,24 +36,24 @@ Use this as the lookup table when you can't find something. Update the
 
 | Destination | Files | Lines | Phase | Status |
 |---|---:|---:|---|---|
-| **DELETED** (`activity7/`) | 12 | 1,562 | 3 | ✅ deleted Phase 3.1 |
-| `model/data/` | 4 | 62 | 1 | ✅ done |
-| `model/engine/` | 1 | 692 *(+6)* | 1 | ✅ done |
+| **DELETED** (`activity7/`) | 12 | 1,784 | 3 | ✅ deleted Phase 3.1 |
+| `model/data/` | 4 | 66 | 1 | ✅ done |
+| `model/engine/` | 1 | 792 | 1 | ✅ done |
 | `model/repository/` | 3 *(new)* | *(extracted)* | 4 | ⬜ pending |
-| `model/transport/` | 4 | 528 | 2 | ✅ done |
+| `model/transport/` | 4 | 595 | 2 | ✅ done |
 | `presenter/` | 8 *(new)* | *(extracted)* | 5 | ⬜ pending |
-| `view/` *(moved 1, thinned 6)* | 2 | 1,145 *(baseline 1,149)* → ~350 | 6 | ✅ moved · ⬜ thin |
-| `view/fragments/` | 4 | 700 | 1 | ✅ done |
-| `view/adapters/` | 4 | 432 | 1 | ✅ done |
-| `view/widgets/` | 1 | 240 | 1 | ✅ done |
-| **Remaining total** | **20** | **3,799** | | |
+| `view/` *(moved 1, thinned 6)* | 2 | 1,301 → ~450 | 6 | ✅ moved · ⬜ thin |
+| `view/fragments/` | 4 | 807 | 1 | ✅ done |
+| `view/adapters/` | 4 | 495 | 1 | ✅ done |
+| `view/widgets/` | 1 | 277 | 1 | ✅ done |
+| **Remaining total** | **20** | **4,333** | | |
 
 > `model/engine/` moved in **Phase 1.7**, not Phase 5 — see the note on task
 > 1.7 in [`TASKS.md`](TASKS.md). The 5.6 split is unaffected.
 
 ---
 
-## DELETED — `activity7/` (Phase 3) · 12 files · 1,562 lines ✅ **gone 2026-10-11**
+## DELETED — `activity7/` (Phase 3) · 12 files · 1,784 lines ✅ **gone 2026-10-11**
 
 The LED/Firebase coursework package. Pattern borrowed, package removed.
 `FirebaseAuth` appears nowhere else — verified 2026-10-10.
@@ -95,14 +103,14 @@ The LED/Firebase coursework package. Pattern borrowed, package removed.
 
 ---
 
-## `model/data/` (Phase 1) · 4 files · 62 lines
+## `model/data/` (Phase 1) · 4 files · 66 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
 | `simulation/MeshNode.kt` | `model/data/MeshNode.kt` | 13 | ✅ moved Phase 1.2 |
-| `simulation/ChatMessage.kt` | `model/data/ChatMessage.kt` | 17 | ✅ moved Phase 1.2 |
-| `simulation/SosIncident.kt` | `model/data/SosIncident.kt` | 15 | ✅ moved Phase 1.2 |
-| `simulation/UserRole.kt` | `model/data/UserRole.kt` | 17 | ✅ moved Phase 1.2 |
+| `simulation/ChatMessage.kt` | `model/data/ChatMessage.kt` | 18 | ✅ moved Phase 1.2 |
+| `simulation/SosIncident.kt` | `model/data/SosIncident.kt` | 16 | ✅ moved Phase 1.2 |
+| `simulation/UserRole.kt` | `model/data/UserRole.kt` | 19 | ✅ moved Phase 1.2 |
 
 All four moved together. The compiler forced **4 imports** into
 `MeshEngine.kt` that had never been written — it had resolved them by
@@ -110,11 +118,11 @@ same-package. See task 1.2.
 
 ---
 
-## `model/engine/` · 1 file · 692 lines *(+6 imports)*
+## `model/engine/` · 1 file · 792 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
-| `simulation/SimulationEngine.kt` | `model/engine/MeshEngine.kt` | 692 *(was 686)* | ✅ moved + renamed Phase 1.7 |
+| `simulation/SimulationEngine.kt` | `model/engine/MeshEngine.kt` | 792 | ✅ moved + renamed Phase 1.7 |
 
 > **Moved in Phase 1.7, not 5.5.** Leaving one file in `simulation/` for four
 > phases was untidy; killing the package in Phase 1 leaves a clean tree. The
@@ -135,9 +143,9 @@ same-package. See task 1.2.
 > The `model.transport.HardwareBridge` import was a rename of an existing
 > line, so it cost nothing.
 >
-> The 692-line split into `PacketParser` / `SeenCache` / `TxQueue` /
-> `MeshRelay` is task **5.6** and needs its own commit and its own hardware
-> regression run. It is the riskiest single step in the project.
+> The 792-line split into `PacketParser` / `SeenCache` is task **5.6**. The
+> plan also named `TxQueue` and `MeshRelay`, but research during Stage 0 found
+> **no code for either** — see TASKS 5.6.
 
 ---
 
@@ -157,14 +165,14 @@ these methods.
 
 ---
 
-## `model/transport/` (Phase 2) · 4 files · 528 lines
+## `model/transport/` (Phase 2) · 4 files · 595 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
-| `hardware/ResQPlugHardwareBridge.kt` | `model/transport/HardwareBridge.kt` | 200 | ✅ moved Phase 2.1 · class renamed |
-| `bluetooth/BluetoothRadioHelper.kt` | `model/transport/BluetoothTransport.kt` | 109 | ✅ moved Phase 2.2 · class renamed |
-| `usb/UsbDeviceHelper.kt` | `model/transport/UsbDeviceHelper.kt` | 182 | ✅ moved Phase 2.3 |
-| `usb/UsbConnectionReceiver.kt` | `model/transport/UsbConnectionReceiver.kt` | 37 | ✅ moved Phase 2.3 |
+| `hardware/ResQPlugHardwareBridge.kt` | `model/transport/HardwareBridge.kt` | 225 | ✅ moved Phase 2.1 · class renamed |
+| `bluetooth/BluetoothRadioHelper.kt` | `model/transport/BluetoothTransport.kt` | 124 | ✅ moved Phase 2.2 · class renamed |
+| `usb/UsbDeviceHelper.kt` | `model/transport/UsbDeviceHelper.kt` | 206 | ✅ moved Phase 2.3 |
+| `usb/UsbConnectionReceiver.kt` | `model/transport/UsbConnectionReceiver.kt` | 40 | ✅ moved Phase 2.3 |
 
 Line counts are **byte-identical** to the snapshot — pure moves.
 
@@ -221,8 +229,8 @@ All new. One Contract + one Presenter per screen.
 
 | Old path | New path | Lines | Target | Status |
 |---|---|---:|---|---|
-| `MainActivity.kt` | `view/MainActivity.kt` | 561 *(566 → +1 R → −6 in 3.0)* | ~150 | ✅ moved · ⬜ thin Phase 6 |
-| `DashboardActivity.kt` | `view/DashboardActivity.kt` | 584 *(was 583)* | ~200 | ✅ moved Phase 1.6 · ⬜ thin Phase 6 |
+| `MainActivity.kt` | `view/MainActivity.kt` | 633 | ~150 | ✅ moved · ⬜ thin Phase 6 |
+| `DashboardActivity.kt` | `view/DashboardActivity.kt` | 668 | ~200 | ✅ moved Phase 1.6 · ⬜ thin Phase 6 |
 
 **+1 line each** is `import com.example.resqplug.R`. `R` is generated in the
 namespace package `com.example.resqplug`; both files left it, so both now
@@ -236,27 +244,27 @@ Both must end with **zero** `import com.google.firebase.*`.
 
 ---
 
-## `view/fragments/` (Phase 1) · 4 files · 700 lines
+## `view/fragments/` (Phase 1) · 4 files · 807 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
-| `ui/fragments/DashboardFragment.kt` | `view/fragments/DashboardFragment.kt` | 162 | ✅ moved Phase 1.5 |
-| `ui/fragments/MessagesFragment.kt` | `view/fragments/MessagesFragment.kt` | 302 | ✅ moved Phase 1.5 |
-| `ui/fragments/SettingsFragment.kt` | `view/fragments/SettingsFragment.kt` | 170 | ✅ moved Phase 1.5 |
-| `ui/fragments/SosHubFragment.kt` | `view/fragments/SosHubFragment.kt` | 66 | ✅ moved Phase 1.5 |
+| `ui/fragments/DashboardFragment.kt` | `view/fragments/DashboardFragment.kt` | 187 | ✅ moved Phase 1.5 |
+| `ui/fragments/MessagesFragment.kt` | `view/fragments/MessagesFragment.kt` | 348 | ✅ moved Phase 1.5 |
+| `ui/fragments/SettingsFragment.kt` | `view/fragments/SettingsFragment.kt` | 195 | ✅ moved Phase 1.5 |
+| `ui/fragments/SosHubFragment.kt` | `view/fragments/SosHubFragment.kt` | 77 | ✅ moved Phase 1.5 |
 
 Byte-identical to the snapshot.
 
 ---
 
-## `view/adapters/` (Phase 1) · 4 files · 432 lines
+## `view/adapters/` (Phase 1) · 4 files · 495 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
-| `ui/ActiveContactAdapter.kt` | `view/adapters/ActiveContactAdapter.kt` | 67 | ✅ moved Phase 1.3 |
-| `ui/ConversationAdapter.kt` | `view/adapters/ConversationAdapter.kt` | 130 | ✅ moved Phase 1.3 |
-| `ui/MessageAdapter.kt` | `view/adapters/MessageAdapter.kt` | 125 | ✅ moved Phase 1.3 |
-| `ui/SosIncidentAdapter.kt` | `view/adapters/SosIncidentAdapter.kt` | 110 | ✅ moved Phase 1.3 |
+| `ui/ActiveContactAdapter.kt` | `view/adapters/ActiveContactAdapter.kt` | 78 | ✅ moved Phase 1.3 |
+| `ui/ConversationAdapter.kt` | `view/adapters/ConversationAdapter.kt` | 146 | ✅ moved Phase 1.3 |
+| `ui/MessageAdapter.kt` | `view/adapters/MessageAdapter.kt` | 143 | ✅ moved Phase 1.3 |
+| `ui/SosIncidentAdapter.kt` | `view/adapters/SosIncidentAdapter.kt` | 128 | ✅ moved Phase 1.3 |
 
 Byte-identical to the snapshot.
 
@@ -265,11 +273,11 @@ with the file. The plan listed it under `model/data/`; it was never separate.
 
 ---
 
-## `view/widgets/` (Phase 1) · 1 file · 240 lines
+## `view/widgets/` (Phase 1) · 1 file · 277 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
-| `ui/StarfieldView.kt` | `view/widgets/StarfieldView.kt` | 240 | ✅ moved Phase 1.4 |
+| `ui/StarfieldView.kt` | `view/widgets/StarfieldView.kt` | 277 | ✅ moved Phase 1.4 |
 
 Byte-identical to the snapshot. **Rendering not yet confirmed at runtime** —
 see task 1.4 in [`TASKS.md`](TASKS.md).

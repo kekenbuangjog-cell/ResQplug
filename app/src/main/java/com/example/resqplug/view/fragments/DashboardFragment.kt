@@ -11,8 +11,6 @@ import androidx.fragment.app.Fragment
 import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
 import com.example.resqplug.model.data.Priority
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
 
 import android.widget.LinearLayout
 import com.example.resqplug.model.data.UserRole

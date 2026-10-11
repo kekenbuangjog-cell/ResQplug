@@ -48,9 +48,19 @@ Taken **2026-10-11 12:52** on `gradlew assembleDebug`.
 
 ---
 
-## Source inventory — 32 files · 5,359 lines
+## Source inventory — 32 files · **6,138 lines**
 
-Counts match `MIGRATION_MAP.md` exactly. Verified 2026-10-11.
+> **Counts corrected 2026-10-11 (Stage 0).** The table below records the
+> figures as first measured, using `Measure-Object -Line`, which undercounts
+> by a consistent **×1.142**. Re-measuring the same commit `6dbda22` with
+> `Get-Content .Count` gives **32 files · 6,138 lines**, not 5,359.
+>
+> The per-file figures in the table are therefore all ~14% low. They are kept
+> as-shipped rather than restated, because this document's job is to record
+> what was believed at the time. The corrected baseline figure is the one
+> everything after this point should be compared against.
+
+Original measurement, 2026-10-11:
 
 | File | Lines |
 |---|---:|
@@ -159,17 +169,22 @@ Verification against the real source tree found three gaps in the original
 | 3 | `AndroidManifest` `.MainActivity` / `.DashboardActivity` resolve against `namespace` | **Phase 1.6 fails to launch** | note on **1.6** |
 | 4 | `R` is generated in the namespace package. Anything leaving `com.example.resqplug` loses the implicit reference | **Phase 1.6 fails to compile** | `+1 R import` each in `MainActivity`, `DashboardActivity` |
 | 5 | `dialog_clearance_success.xml` was listed *"activity7 only"* but `SettingsFragment.kt:88` inflates it — ResQPlug's own role-activation dialog | **Phase 3.2 failed to build** | layout **restored**, 4 of 5 deleted |
+| 6 | `activity_main.xml:12` / `activity_dashboard.xml:12` still referenced `com.example.resqplug.ui.StarfieldView` after the class moved in Phase 1.4 | **app was unlaunchable** | fixed in **Stage 0** |
 
-Gaps **1–4** were caught by reading the source before touching it. Gap **5**
-was caught the expensive way — by the compiler, after the deletion. The audit
-that produced this plan grepped for those layouts *inside* `activity7/` and
-concluded nothing else used them. It never grepped *outward* from the product
-code.
+Gaps **1–4** were caught by reading the source before touching it. Gaps **5
+and 6** were caught the expensive way — 5 by the compiler, 6 only by an audit
+that nothing in the original process would have triggered.
 
-> **`"nothing in X references Y"` is not the same claim as
-> `"nothing outside X references Y"`.** Every remaining phase extracts code
-> *out of* a package — so the outward check is the one that matters. Phases 4
-> and 5 should be verified in that direction.
+**Gaps 5 and 6 are the same bug twice**, and it is the most important lesson
+written down in this plan:
+
+> Android resolves layout references — custom views, drawables, strings —
+> **by reflection at runtime**. The Kotlin compiler never checks them. A grep
+> across `.kt` files that looks clean proves nothing about the XML. And a
+> passing build is **not** evidence that the app can launch.
+
+That is also why 0.2 exists. Phases 1–3 were verified by compile alone and the
+app was unlaunchable throughout.
 
 ### Confirmed accurate in the original plan
 

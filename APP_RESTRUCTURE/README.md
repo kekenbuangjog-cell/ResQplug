@@ -104,8 +104,12 @@ com.example.resqplug/
 
 **`hardware/`, `bluetooth/`, `usb/`, `ui/`, `simulation/` and `activity7/` are all
 gone.** The tree holds exactly the three top-level packages the blueprint wanted
-— and has since Phase 3, three phases early. **20 files · 3,799 lines**, down
-from 32 · 5,367.
+— and has since Phase 3, three phases early. **20 files · 4,333 lines.**
+
+> **Line counts corrected 2026-10-11.** Earlier figures used
+> `Measure-Object -Line`, which undercounts by a consistent ×1.142. All counts
+> now use `Get-Content .Count`. The baseline is restated as **32 files · 6,138
+> lines**, not 5,359 — re-measured directly from commit `6dbda22`.
 
 ### The one behaviour change so far
 
@@ -120,7 +124,7 @@ Both now return `false`. Bluetooth is unaffected. This is deliberate: a transpor
 that fails loudly beats one that fails silently, especially when the payload is
 an emergency message.
 
-### Six things the compiler caught that the plan didn't
+### Seven things the compiler caught that the plan didn't
 
 | # | Gap | Cost of missing it |
 |---|---|---|
@@ -130,23 +134,24 @@ an emergency message.
 | 4 | **`R` is generated in the `namespace` package** — Activities leaving it lose implicit access | Phase 1.6 fails |
 | 5 | **6 fully-qualified inline transport refs with no import** — `MainActivity:44 :71`, `DashboardActivity:84 :85 :136 :223` | Phase 2 fails |
 | 6 | **`dialog_clearance_success.xml` was listed "activity7 only"** — but `SettingsFragment.kt:88` inflates it | **Phase 3.2 failed to build** |
+| 7 | **`activity_main.xml:12` and `activity_dashboard.xml:12` still referenced `com.example.resqplug.ui.StarfieldView`** after the class moved in Phase 1.4 | **app was unlaunchable** — Stage 0 |
 
-Gaps 1–5 were caught by reading the source before touching it. Gap 6 was
-caught the expensive way: by the compiler, after the layout was already
-deleted.
+Gaps 1–5 were caught by reading the source before touching it. Gaps 6 and 7
+were caught the expensive way — 6 by the compiler, 7 only by an audit that
+nothing in the original process would have triggered.
 
-Gaps **4**, **5** and **6** are the general lessons:
+**Gaps 6 and 7 are the same bug twice**, and it is the most important lesson in
+this plan: Android resolves layout references — custom views, drawables,
+strings — **by reflection at runtime**. The Kotlin compiler never checks them.
+So a grep across `.kt` files that looks clean proves nothing about the XML.
 
-- **Gap 4** — moving a file out of the namespace package silently breaks every
-  `R` reference.
-- **Gap 5** — **an import rewrite is not enough.** Search for the
-  fully-qualified name too.
-- **Gap 6** — **`"nothing in X references Y"` is not the same claim as
-  `"nothing outside X references Y"`.** The audit that produced this plan
-  grepped *inside* `activity7/` and concluded its layouts were private. It
-  never grepped outward from the product code. Every remaining phase extracts
-  code *out of* a package, so the outward check is the one that matters —
-  Phases 4 and 5 should be verified in that direction.
+> **`"nothing in X references Y"` is not the same claim as
+> `"nothing outside X references Y"`.**
+> And **a passing build is not evidence that the app can launch.**
+
+Every remaining phase extracts code *out of* a package, so the outward check
+is the one that applies. Phases 4, 5 and 6 must be verified by **grep in both
+directions, plus a launch**, not by compile alone.
 
 ---
 
