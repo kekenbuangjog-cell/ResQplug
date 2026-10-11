@@ -38,7 +38,10 @@ Nothing here changes app code.
       - Install, pair to `ResQPlug-POD-C8E720`, send a test message
       - **Verify:** `[RX:…DATA:[MSG:…]]` appears on Node 2's serial (COM3)
       - 🟡 **DEFERRED 2026-10-11** — hardware not on the desk. Reason recorded in
-        [`BASELINE.md`](BASELINE.md). **Must run before Phase 7.4.**
+        [`BASELINE.md`](BASELINE.md). **Must run immediately after Phase 3**,
+        before Phase 4 touches Firebase. Re-pointed 2026-10-11: Phases 1–2 were
+        verified by compile only, so the runtime debt should be cleared before
+        it compounds.
 - [x] **0.3** Capture `git status` and `git log --oneline -3` into this folder — ✅ **2026-10-11**
       - [`BASELINE.md`](BASELINE.md) — commit head, build result, full 32-file inventory
 - [x] **0.4** Create `APP_RESTRUCTURE/` (this folder) — ✅ **done 2026-10-10**
@@ -76,7 +79,8 @@ in a later phase.
       - **Verify:** compiles
 - [x] **1.4** Move `ui/StarfieldView.kt` → `view/widgets/`
       - Same four files import it — `…ui.StarfieldView` → `…view.widgets.StarfieldView`
-      - **Verify:** compiles; starfield still renders on both screens
+      - **Verify:** compiles — ✅ 2026-10-11 · *starfield renders —
+        **runtime pending 0.2***
 - [x] **1.5** Move fragments → `view/fragments/`
       - `ui/fragments/DashboardFragment.kt`, `MessagesFragment.kt`,
         `SettingsFragment.kt`, `SosHubFragment.kt`
@@ -95,14 +99,17 @@ in a later phase.
       - The two Activities reference each other (`MainActivity:521`) **without
         an import** — they move together into `view/`, so same-package still
         holds. No import needed.
-      - **Verify:** compiles; app launches; **manifest points at new paths**
+      - **Verify:** compiles — ✅ 2026-10-11 · **manifest points at new
+        paths** — ✅ grepped `.view.MainActivity` / `.view.DashboardActivity`
+        · *app launches — **runtime pending 0.2***
 - [x] **1.7** Move `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`
       - **Moved into Phase 1 by decision 2026-10-11.** Originally task 5.5.
         Leaving one file in `simulation/` for four phases was untidy; killing
         the package here leaves a clean three-package tree.
       - **Rename only.** The 686-line split is still task **5.6**.
       - Its `import …hardware.ResQPlugHardwareBridge` is untouched (Phase 2).
-      - **Verify:** compiles; `[RX:…]` packets still parse at runtime
+      - **Verify:** compiles — ✅ 2026-10-11 · *packets parse at runtime —
+        **runtime pending 0.2***
 - [x] **1.8** Delete the now-empty `ui/` and `simulation/` packages
       - **Verify:** both gone; compiles
 - [x] **1.9** Commit Phase 1
@@ -120,7 +127,8 @@ in a later phase.
       - **Verify:** compiles
 - [x] **2.2** Move `bluetooth/BluetoothRadioHelper.kt` → `model/transport/BluetoothTransport.kt`
       - Rename class accordingly
-      - **Verify:** compiles; Bluetooth still connects
+      - **Verify:** compiles — ✅ 2026-10-11 · *Bluetooth still connects —
+        **runtime pending 0.2***
 - [x] **2.3** Move `usb/UsbDeviceHelper.kt` and `UsbConnectionReceiver.kt` → `model/transport/`
       - **Verify:** compiles
 - [x] **2.4** Delete the now-empty `hardware/`, `bluetooth/`, `usb/` packages

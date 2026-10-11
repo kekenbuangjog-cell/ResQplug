@@ -112,16 +112,38 @@ Counts match `MIGRATION_MAP.md` exactly. Verified 2026-10-11.
 
 | | |
 |---|---|
-| Status | ⬜ **DEFERRED** |
+| Status | ⬜ **DEFERRED** — re-pointed 2026-10-11 |
 | Reason | Hardware not on the desk when Phase 0 ran (2026-10-11) |
-| Required before | Phase 7.4 — the comparison run |
+| Required before | **Immediately after Phase 3**, not Phase 7.4 |
 | Test | Install APK → pair `ResQPlug-POD-C8E720` → send a message → capture COM3 for ~45 s |
 | Pass | `[RX:RSSI:…\|SNR:…\|DATA:[MSG:…]]` appears |
+
+> **Re-pointed 2026-10-11.** Phases 1 and 2 ran with compile-only
+> verification — four verify lines (`1.4`, `1.6`, `1.7`, `2.2`) promise a
+> runtime behaviour we have not observed. Rather than carry that debt through
+> five more phases, **0.2 runs right after Phase 3**, before Phase 4 touches
+> any Firebase behaviour. That is the cheapest point at which the debt can
+> still be cleared cheaply.
+>
+> If 0.2 fails there, `git bisect` across four commits is tractable. Across
+> eleven, it is not.
 
 This is the exact test proven on 2026-10-10 (see
 [`../SESSION_LOG_2026-10-10.md`](../SESSION_LOG_2026-10-10.md) §6.7). It has
 passed once on this hardware. It must pass again at the end of the restructure,
 and it needs a "before" reading here to be meaningful.
+
+### What Phases 1–2 proved, and what they did not
+
+| Proven | Still unproven |
+|---|---|
+| 32 files still resolve | That the APK installs on your phone |
+| Packaging and dexing succeed | That the starfield renders |
+| 26 `HardwareBridge` / `BluetoothTransport` references rewritten | That Bluetooth connects |
+| 6 fully-qualified inline transport refs rewritten | That a packet crosses the radio |
+| OTG now returns `false` on both paths | That Firebase still registers the device |
+
+The right-hand column is **0.2**.
 
 ---
 
