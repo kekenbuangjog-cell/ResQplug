@@ -1,6 +1,5 @@
 package com.example.resqplug.view
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -20,21 +19,19 @@ import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.Priority
 import com.example.resqplug.model.engine.MeshEngine
-import com.example.resqplug.model.repository.DeviceRepository
+import com.example.resqplug.model.data.UserRole
+import com.example.resqplug.presenter.DashboardContract
+import com.example.resqplug.presenter.DashboardPresenter
 import com.example.resqplug.view.widgets.StarfieldView
 import com.example.resqplug.view.fragments.DashboardFragment
 import com.example.resqplug.view.fragments.MessagesFragment
 import com.example.resqplug.view.fragments.SettingsFragment
-import kotlinx.coroutines.Job
+import com.example.resqplug.view.fragments.SosHubFragment
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-import com.example.resqplug.model.data.UserRole
-
-import com.example.resqplug.view.fragments.SosHubFragment
-
-class DashboardActivity : AppCompatActivity() {
+class DashboardActivity : AppCompatActivity(), DashboardContract.View {
 
     private val frameDurationMs = 125L // 8 FPS
 
@@ -56,56 +53,21 @@ class DashboardActivity : AppCompatActivity() {
     private lateinit var tvNavSettingsIcon: TextView
     private lateinit var tvNavSettingsText: TextView
 
-    var userName: String = ""
-        private set
-    var nodeId: String = "UNKNOWN"
-        private set
-    var deviceId: String = "UNKNOWN"
-        private set
-    var hardwareName: String = "ESP32 Node"
-        private set
-    var deviceSerial: String = ""
-        private set
-    var vendorId: String = ""
-        private set
-    var productId: String = ""
-        private set
-    var userRole: UserRole = UserRole.CITIZEN
-        private set
-    var isUsbConnected: Boolean = true
-        private set
-    var transportMode: String = "USB"
-        private set
-    var dongleId: String = ""
-        private set
+    // Public properties read by fragments — delegate to presenter
+    val userName: String get() = presenter.userName
+    val nodeId: String get() = presenter.nodeId
+    val deviceId: String get() = presenter.nodeId
+    val hardwareName: String get() = presenter.hardwareName
+    val deviceSerial: String get() = presenter.deviceSerial
+    val vendorId: String get() = presenter.vendorId
+    val productId: String get() = presenter.productId
+    val userRole: UserRole get() = presenter.userRole
+    val isUsbConnected: Boolean get() = presenter.isUsbConnected
+    val transportMode: String get() = presenter.transportMode
+    val dongleId: String get() = presenter.dongleId
 
     private lateinit var usbHelper: com.example.resqplug.model.transport.UsbDeviceHelper
     private var usbReceiver: com.example.resqplug.model.transport.UsbConnectionReceiver? = null
-    private var heartbeatJob: Job? = null
-    private var freshnessTickerJob: Job? = null
-
-    fun isHardwareConnected(): Boolean {
-        return isUsbConnected || HardwareBridge.isConnected() || (transportMode == "TEST_OVERRIDE")
-    }
-
-    private val bridgePacketListener = { packet: String ->
-        if (packet.contains("|LORA:OFFLINE") || packet.contains("[LORA_STATUS:OFFLINE]")) {
-            runOnUiThread { updateRfStatusUI(isHardwareConnected()) }
-        } else if (packet.contains("|LORA:ONLINE_433MHZ") || packet.contains("[LORA_STATUS:ONLINE_433MHZ]")) {
-            runOnUiThread { updateRfStatusUI(isHardwareConnected()) }
-        }
-    }
-
-    private val bridgeConnectionListener = { isConnected: Boolean, _: HardwareBridge.Transport ->
-        runOnUiThread {
-            updateRfStatusUI(isHardwareConnected())
-            if (isConnected) {
-                markDeviceActiveInFirestore()
-            } else if (!isUsbConnected && transportMode != "TEST_OVERRIDE") {
-                markDeviceInactiveInFirestore()
-            }
-        }
-    }
 
     val MeshEngine = MeshEngine {
         runOnUiThread {
@@ -113,10 +75,24 @@ class DashboardActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var presenter: DashboardPresenter
+
     private var activeTab = Tab.DASHBOARD
 
     enum class Tab {
         DASHBOARD, SOS_HUB, MESSAGES, SETTINGS
+    }
+
+    private val bridgePacketListener = { packet: String ->
+        if (packet.contains("|LORA:OFFLINE") || packet.contains("[LORA_STATUS:OFFLINE]") ||
+            packet.contains("|LORA:ONLINE_433MHZ") || packet.contains("[LORA_STATUS:ONLINE_433MHZ]")
+        ) {
+            runOnUiThread { presenter.refreshRfStatus() }
+        }
+    }
+
+    private val bridgeConnectionListener = { isConnected: Boolean, _: HardwareBridge.Transport ->
+        runOnUiThread { presenter.onHardwareConnectionChanged(isConnected) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -133,6 +109,9 @@ class DashboardActivity : AppCompatActivity() {
 
         usbHelper = com.example.resqplug.model.transport.UsbDeviceHelper(this)
 
+        presenter = DashboardPresenter(this, MeshEngine)
+        presenter.attachView(this)
+
         // Init Header views
         tvNodeId = findViewById(R.id.tvNodeId)
         tvBatteryPct = findViewById(R.id.tvBatteryPct)
@@ -140,7 +119,7 @@ class DashboardActivity : AppCompatActivity() {
         val btnExitSession = findViewById<TextView>(R.id.btnExitSession)
 
         btnExitSession.setOnClickListener {
-            markDeviceInactiveInFirestore()
+            presenter.onExitSession()
             Toast.makeText(this, "[ ⏻ SESSION CLOSED - OFFLINE ]", Toast.LENGTH_SHORT).show()
             finishAffinity()
         }
@@ -161,24 +140,22 @@ class DashboardActivity : AppCompatActivity() {
 
         // Get device telemetry from intent or phone hardware
         val intentNodeId = intent.getStringExtra("NODE_ID") ?: intent.getStringExtra("DEVICE_ID")
-        nodeId = if (!intentNodeId.isNullOrEmpty() && intentNodeId != "UNKNOWN") {
+        val resolvedNodeId = if (!intentNodeId.isNullOrEmpty() && intentNodeId != "UNKNOWN") {
             intentNodeId
         } else {
             usbHelper.getPhoneNodeId(this)
         }
-        deviceId = nodeId
 
-        hardwareName = intent.getStringExtra("HARDWARE_NAME") ?: "ESP32 Node"
-        deviceSerial = intent.getStringExtra("DEVICE_SERIAL") ?: ""
-        vendorId = intent.getStringExtra("VENDOR_ID") ?: ""
-        productId = intent.getStringExtra("PRODUCT_ID") ?: ""
-        transportMode = intent.getStringExtra("TRANSPORT") ?: "USB"
-        dongleId = intent.getStringExtra("DONGLE_ID") ?: ""
+        val intentHardwareName = intent.getStringExtra("HARDWARE_NAME") ?: "ESP32 Node"
+        val intentDeviceSerial = intent.getStringExtra("DEVICE_SERIAL") ?: ""
+        val intentVendorId = intent.getStringExtra("VENDOR_ID") ?: ""
+        val intentProductId = intent.getStringExtra("PRODUCT_ID") ?: ""
+        val intentTransportMode = intent.getStringExtra("TRANSPORT") ?: "USB"
+        val intentDongleId = intent.getStringExtra("DONGLE_ID") ?: ""
 
-        val shortId = nodeId.takeLast(6).uppercase()
+        val shortId = resolvedNodeId.takeLast(6).uppercase()
         tvNodeId.text = getString(R.string.dash_node_id, "#$shortId")
         tvBatteryPct.text = getString(R.string.dash_battery_pct, 100)
-        updateRfStatusUI(isConnected = true)
 
         // Set initial fragment if first load
         if (savedInstanceState == null) {
@@ -194,20 +171,27 @@ class DashboardActivity : AppCompatActivity() {
         // Load saved User Role (default to CITIZEN if not set)
         val savedRoleStr = getSharedPreferences("resqplug_prefs", MODE_PRIVATE)
             .getString("USER_ROLE", "CITIZEN") ?: "CITIZEN"
-        userRole = try { UserRole.valueOf(savedRoleStr) } catch (e: Exception) { UserRole.CITIZEN }
+        val loadedRole = try { UserRole.valueOf(savedRoleStr) } catch (e: Exception) { UserRole.CITIZEN }
 
         // Load saved Callsign / Name from SharedPreferences (or prompt if first boot)
         val savedName = getSharedPreferences("resqplug_prefs", MODE_PRIVATE)
             .getString("USER_NAME", "") ?: ""
-        if (savedName.isNotEmpty()) {
-            userName = savedName
-            updateUserNameInFirestore(savedName)
-        } else {
+
+        presenter.onSessionReady(
+            nodeId = resolvedNodeId,
+            dongleId = intentDongleId,
+            transportMode = intentTransportMode,
+            hardwareName = intentHardwareName,
+            deviceSerial = intentDeviceSerial,
+            vendorId = intentVendorId,
+            productId = intentProductId,
+            userName = savedName,
+            userRole = loadedRole
+        )
+
+        if (savedName.isEmpty()) {
             showNameDialog()
         }
-
-        // Start real-time Firestore synchronization engine
-        MeshEngine.start(nodeId, userName, userRole)
 
         // Starfield background (8 FPS retro twinkle)
         val starfieldView = findViewById<StarfieldView>(R.id.dashStarfield)
@@ -226,160 +210,110 @@ class DashboardActivity : AppCompatActivity() {
 
         // Check if currently connected via USB or inherited from Bridge
         val connectedDevice = usbHelper.findResQPlugDevice()
-        isUsbConnected = (connectedDevice != null)
+        presenter.onUsbScanResult(connectedDevice)
         if (connectedDevice != null) {
-            hardwareName = usbHelper.getHardwareName(connectedDevice)
-            deviceSerial = usbHelper.getSerialNumber(connectedDevice)
-            vendorId = usbHelper.getVendorIdHex(connectedDevice)
-            productId = usbHelper.getProductIdHex(connectedDevice)
+            presenter.onUsbAttached(
+                hardwareName = usbHelper.getHardwareName(connectedDevice),
+                deviceSerial = usbHelper.getSerialNumber(connectedDevice),
+                vendorId = usbHelper.getVendorIdHex(connectedDevice),
+                productId = usbHelper.getProductIdHex(connectedDevice)
+            )
         } else if (HardwareBridge.isConnected()) {
-            if (hardwareName.isEmpty() || hardwareName == "ESP32 Node") {
-                hardwareName = HardwareBridge.hardwareName
+            if (presenter.hardwareName.isEmpty() || presenter.hardwareName == "ESP32 Node") {
+                presenter.onUsbAttached(
+                    hardwareName = HardwareBridge.hardwareName,
+                    deviceSerial = presenter.deviceSerial,
+                    vendorId = presenter.vendorId,
+                    productId = presenter.productId
+                )
             }
-            if (dongleId.isEmpty()) {
-                dongleId = HardwareBridge.dongleId
-            }
-            if (deviceSerial.isEmpty()) {
-                deviceSerial = HardwareBridge.deviceSerial
-            }
-        }
-
-        updateRfStatusUI(isHardwareConnected())
-        if (isHardwareConnected()) {
-            markDeviceActiveInFirestore()
         }
 
         HardwareBridge.addConnectionStateListener(bridgeConnectionListener)
         HardwareBridge.addPacketListener(bridgePacketListener)
-        startHeartbeatLoop()
-        startFreshnessTicker()
+        presenter.onStart()
     }
 
     override fun onResume() {
         super.onResume()
-        if (isHardwareConnected()) {
-            markDeviceActiveInFirestore()
-        }
+        presenter.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        // Immediately notify network of pause/minimization
-        markDeviceInactiveInFirestore()
+        presenter.onPause()
     }
 
     override fun onStop() {
         super.onStop()
         usbReceiver?.let { unregisterReceiver(it) }
-        stopHeartbeatLoop()
-        stopFreshnessTicker()
+        presenter.onStop()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         HardwareBridge.removeConnectionStateListener(bridgeConnectionListener)
         HardwareBridge.removePacketListener(bridgePacketListener)
-        MeshEngine.stop()
-        markDeviceInactiveInFirestore()
+        presenter.onDestroy()
+        presenter.detachView()
     }
 
-    private fun startHeartbeatLoop() {
-        stopHeartbeatLoop()
-        heartbeatJob = lifecycleScope.launch {
-            while (isActive) {
-                delay(30_000L) // 30-second heartbeat pulse
-                if (isHardwareConnected() && nodeId.isNotEmpty() && nodeId != "UNKNOWN") {
-                    DeviceRepository.heartbeat(nodeId)
-                }
-            }
+    // region DashboardContract.View
+
+    override fun showToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun applyRfStatus(status: DashboardContract.RfStatus) {
+        tvRfStatus.text = status.text
+        tvRfStatus.setTextColor(ContextCompat.getColor(this, status.colorRes))
+    }
+
+    override fun updateSosNavBadge(openSosCount: Int) {
+        tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
+    }
+
+    override fun refreshCurrentFragment() {
+        val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
+        when (currentFrag) {
+            is SettingsFragment -> currentFrag.updateSettingsInfo()
+            is MessagesFragment -> currentFrag.refreshMeshComms()
+            is DashboardFragment -> currentFrag.updateMeshHealth()
+            is SosHubFragment -> currentFrag.refreshSosIncidents()
         }
     }
 
-    private fun stopHeartbeatLoop() {
-        heartbeatJob?.cancel()
-        heartbeatJob = null
+    override fun redirectFromSosToDashboard() {
+        selectTab(Tab.DASHBOARD)
     }
 
-    private fun startFreshnessTicker() {
-        stopFreshnessTicker()
-        freshnessTickerJob = lifecycleScope.launch {
-            while (isActive) {
-                delay(15_000L) // Check node freshness every 15s locally
-                MeshEngine.recheckFreshness()
-            }
-        }
-    }
-
-    private fun stopFreshnessTicker() {
-        freshnessTickerJob?.cancel()
-        freshnessTickerJob = null
-    }
+    // endregion
 
     private fun onUsbDeviceAttached(device: android.hardware.usb.UsbDevice) {
         if (!usbHelper.isResQPlugDevice(device)) return
-        hardwareName = usbHelper.getHardwareName(device)
-        deviceSerial = usbHelper.getSerialNumber(device)
-        vendorId = usbHelper.getVendorIdHex(device)
-        productId = usbHelper.getProductIdHex(device)
-
-        isUsbConnected = true
         runOnUiThread {
-            updateRfStatusUI(isConnected = true)
-            markDeviceActiveInFirestore()
-            Toast.makeText(this, "[ ⚡ ESP32 LINKED: $hardwareName ]", Toast.LENGTH_SHORT).show()
-
-            val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-            if (currentFrag is SettingsFragment) {
-                currentFrag.updateSettingsInfo()
-            }
+            presenter.onUsbAttached(
+                hardwareName = usbHelper.getHardwareName(device),
+                deviceSerial = usbHelper.getSerialNumber(device),
+                vendorId = usbHelper.getVendorIdHex(device),
+                productId = usbHelper.getProductIdHex(device)
+            )
         }
     }
 
     private fun onUsbDeviceDetached(@Suppress("UNUSED_PARAMETER") device: android.hardware.usb.UsbDevice) {
-        if (transportMode != "BLUETOOTH") {
-            isUsbConnected = false
-            runOnUiThread {
-                updateRfStatusUI(isConnected = false)
-                markDeviceInactiveInFirestore()
-                Toast.makeText(this, "[ ⚠️ DONGLE UNPLUGGED - OFFLINE ]", Toast.LENGTH_SHORT).show()
-
-                val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-                if (currentFrag is SettingsFragment) {
-                    currentFrag.updateSettingsInfo()
-                }
-            }
+        runOnUiThread {
+            presenter.onUsbDetached()
         }
     }
 
-    private fun updateRfStatusUI(isConnected: Boolean) {
-        if (isConnected) {
-            if (transportMode == "TEST_OVERRIDE") {
-                tvRfStatus.text = "[ ⚙️ TEST MODE ACTIVE ]"
-                tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
-            } else if (!HardwareBridge.isLoraOnline) {
-                tvRfStatus.text = "[ ⚠️ LORA RADIO OFFLINE ]"
-                tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_amber))
-            } else if (transportMode == "BLUETOOTH" || HardwareBridge.activeTransport == HardwareBridge.Transport.BLUETOOTH) {
-                tvRfStatus.text = "[ 📶 BT + 📡 LORA ONLINE ]"
-                tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
-            } else {
-                tvRfStatus.text = "[ ⚡ USB + 📡 LORA ONLINE ]"
-                tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
-            }
-        } else {
-            if (transportMode == "BLUETOOTH" || HardwareBridge.activeTransport == HardwareBridge.Transport.BLUETOOTH) {
-                tvRfStatus.text = "[ ⚠️ BT DISCONNECTED ]"
-                tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
-            } else {
-                tvRfStatus.text = "[ ⚠️ DONGLE UNPLUGGED ]"
-                tvRfStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
-            }
-        }
+    fun isHardwareConnected(): Boolean {
+        return presenter.isHardwareConnected()
     }
 
     fun selectTab(tab: Tab) {
         // Restrict SOS Hub tab to verified Responders and Commanders only
-        if (tab == Tab.SOS_HUB && userRole == UserRole.CITIZEN) {
+        if (tab == Tab.SOS_HUB && !presenter.canOpenSosTab(presenter.userRole)) {
             selectTab(Tab.DASHBOARD)
             return
         }
@@ -410,7 +344,7 @@ class DashboardActivity : AppCompatActivity() {
         navDashboard.isSelected = (tab == Tab.DASHBOARD)
 
         // Only show SOS Hub tab to verified Responders & Commanders
-        val isAuthorizedResponder = (userRole == UserRole.RESPONDER || userRole == UserRole.COMMANDER)
+        val isAuthorizedResponder = presenter.canOpenSosTab(presenter.userRole)
         navSos.visibility = if (isAuthorizedResponder) View.VISIBLE else View.GONE
 
         val openSosCount = MeshEngine.getOpenSosCount()
@@ -454,14 +388,8 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun onTestOverrideUpdated() {
         val openSosCount = MeshEngine.getOpenSosCount()
-        tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
-
-        val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-        when (currentFrag) {
-            is MessagesFragment -> currentFrag.refreshMeshComms()
-            is DashboardFragment -> currentFrag.updateMeshHealth()
-            is SosHubFragment -> currentFrag.refreshSosIncidents()
-        }
+        updateSosNavBadge(openSosCount)
+        refreshCurrentFragment()
     }
 
     private fun showNameDialog() {
@@ -479,20 +407,8 @@ class DashboardActivity : AppCompatActivity() {
         btnOk.setOnClickListener {
             val name = etUserName.text.toString().trim()
             if (name.isNotEmpty()) {
-                userName = name
-                getSharedPreferences("resqplug_prefs", MODE_PRIVATE).edit()
-                    .putString("USER_NAME", name)
-                    .apply()
-                MeshEngine.setUserName(name)
-                updateUserNameInFirestore(name)
-
-                val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-                when (currentFrag) {
-                    is SettingsFragment -> currentFrag.updateSettingsInfo()
-                    is MessagesFragment -> currentFrag.refreshMeshComms()
-                    is DashboardFragment -> currentFrag.updateMeshHealth()
-                    is SosHubFragment -> currentFrag.refreshSosIncidents()
-                }
+                presenter.onNameChanged(name)
+                refreshCurrentFragment()
                 dialog.dismiss()
             } else {
                 Toast.makeText(this, "Please enter your name / callsign", Toast.LENGTH_SHORT).show()
@@ -522,20 +438,8 @@ class DashboardActivity : AppCompatActivity() {
         btnOk.setOnClickListener {
             val name = etUserName.text.toString().trim()
             if (name.isNotEmpty()) {
-                userName = name
-                getSharedPreferences("resqplug_prefs", MODE_PRIVATE).edit()
-                    .putString("USER_NAME", name)
-                    .apply()
-                MeshEngine.setUserName(name)
-                updateUserNameInFirestore(name)
-
-                val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-                when (currentFrag) {
-                    is SettingsFragment -> currentFrag.updateSettingsInfo()
-                    is MessagesFragment -> currentFrag.refreshMeshComms()
-                    is DashboardFragment -> currentFrag.updateMeshHealth()
-                    is SosHubFragment -> currentFrag.refreshSosIncidents()
-                }
+                presenter.onNameChanged(name)
+                refreshCurrentFragment()
                 Toast.makeText(this, "[ CALLSIGN UPDATED: $name ]", Toast.LENGTH_SHORT).show()
                 dialog.dismiss()
             } else {
@@ -546,35 +450,8 @@ class DashboardActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private fun markDeviceActiveInFirestore() {
-        DeviceRepository.markActive(
-            nodeId = nodeId,
-            dongleId = dongleId,
-            transportMode = transportMode,
-            hardwareName = hardwareName,
-            deviceSerial = deviceSerial,
-            vendorId = vendorId,
-            productId = productId,
-            userName = userName,
-            roleName = userRole.name
-        )
-    }
-
-    private fun markDeviceInactiveInFirestore() {
-        DeviceRepository.markInactive(nodeId)
-    }
-
-    private fun updateUserNameInFirestore(name: String) {
-        DeviceRepository.updateUserName(nodeId, name)
-    }
-
     fun updateUserRole(role: UserRole) {
-        userRole = role
-        getSharedPreferences("resqplug_prefs", MODE_PRIVATE).edit()
-            .putString("USER_ROLE", role.name)
-            .apply()
-        MeshEngine.setUserRole(role)
-        updateUserRoleInFirestore(role)
+        presenter.onRoleChanged(role)
 
         // If downgraded to Citizen while currently on SOS Hub tab, redirect to Dashboard
         if (role == UserRole.CITIZEN && activeTab == Tab.SOS_HUB) {
@@ -583,17 +460,7 @@ class DashboardActivity : AppCompatActivity() {
             updateBottomNavUI(activeTab)
         }
 
-        val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-        when (currentFrag) {
-            is SettingsFragment -> currentFrag.updateSettingsInfo()
-            is MessagesFragment -> currentFrag.refreshMeshComms()
-            is DashboardFragment -> currentFrag.updateMeshHealth()
-            is SosHubFragment -> currentFrag.refreshSosIncidents()
-        }
-    }
-
-    private fun updateUserRoleInFirestore(role: UserRole) {
-        DeviceRepository.updateUserRole(nodeId, role.name)
+        refreshCurrentFragment()
     }
 
     private fun startStarfieldTwinkle(starfieldView: StarfieldView) {

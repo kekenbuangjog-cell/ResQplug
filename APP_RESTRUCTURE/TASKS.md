@@ -322,10 +322,13 @@ Now the logic has somewhere to go, because the repositories exist.
       - MainActivity 567 → **307 lines**; MainPresenter 357; MainContract 67
       - Matches the `activity7/` MVP pattern (Contract/Presenter, `presenterScope`)
       - **Verify:** compiles ✅ — *connect flow works over Bluetooth* **not yet verified (needs device)**
-- [ ] **5.2** Create `presenter/DashboardContract.kt` + `DashboardPresenter.kt`
+- [x] **5.2** Create `presenter/DashboardContract.kt` + `DashboardPresenter.kt` — ✅ **2026-10-12**
       - Move: heartbeat loop, freshness ticker, tab gating by role,
-        transport status decisions
-      - **Verify:** compiles; dashboard still updates
+        transport status decisions, active/inactive Firestore policy
+      - View keeps: widget references, fragment host, dialogs, bottom-nav rendering
+      - DashboardActivity 607 → **474 lines**; DashboardPresenter 253; DashboardContract 74
+      - Public properties fragments read (`userName`, `userRole`, `nodeId`…) now delegate to presenter
+      - **Verify:** compiles ✅ — *dashboard still updates* **not yet verified (needs device)**
 - [ ] **5.3** Create `presenter/MessagesContract.kt` + `MessagesPresenter.kt`
       - Move: message send/route decisions from `MessagesFragment` + engine
       - **Verify:** compiles; sending works
