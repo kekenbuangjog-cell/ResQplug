@@ -67,7 +67,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 
 ## Status
 
-**Position: 4 of 8 phases complete · Phase 0 partial (0.2 pending) · 34 of 57 tasks ticked · build green · not device-verified since Stage 0**
+**Position: 4 of 8 phases complete · Phase 0 partial (0.2 pending) · 35 of 57 tasks ticked · build green · not device-verified since Stage 0**
 
 | Phase | Name | State |
 |---|---|---|
@@ -76,7 +76,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 | 2 | Transport + OTG honesty fix | ✅ **done 2026-10-11** — 4 files moved, OTG stub now honest, Test Override renamed |
 | 3 | Delete `activity7/` | ✅ **done 2026-10-11** — 12 files · 1,784 lines removed, `FirebaseAuth` gone, tree now `model/` `presenter/` `view/` |
 | — | **Stage 0** — launchability fix | ✅ **done 2026-10-11** — `7180d08` repaired `StarfieldView` XML refs; all line counts corrected |
-| 4 | Extract repositories | 🟡 **code done 2026-10-12** — 3 repos · 311 lines · **4.4 milestone met** (`view/` → 0 Firebase imports); 4.5 pending device |
+| 4 | Extract repositories | 🟡 **code + commit done `6ce7b11` 2026-10-12** — 3 repos · 311 lines · **4.4 milestone met** (`view/` → 0 Firebase imports); only 4.5 (device) remains |
 | 5 | Extract presenters | ⬜ not started |
 | 6 | Thin the views | ⬜ not started |
 | 7 | Verify + hardware regression | ⬜ not started |

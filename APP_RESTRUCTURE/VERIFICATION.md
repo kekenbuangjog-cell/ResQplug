@@ -135,7 +135,7 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 | 4.3 | `model/repository/SosRepository.kt` | C | ✅ | 50 lines | `sos_incidents` listener + 2 write sites |
 | 4.4 | strip every `com.google.firebase.*` import | G | ✅ | `grep -rn "com.google.firebase" view/` → **0 hits** | **the milestone — met 2026-10-12** |
 | 4.5 | registers / heartbeats / active-inactive | F+D | ❌ | Firebase Console not checked | needs device |
-| 4.6 | commit Phase 4 | git | ❌ | — | |
+| 4.6 | commit Phase 4 | git | ✅ | `6ce7b11` 2026-10-12 · 10 files · +465/−300 | only 4.5 (device) remains in Phase 4 |
 
 ### Phase 5 — extract presenters
 

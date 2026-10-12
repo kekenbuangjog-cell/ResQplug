@@ -304,7 +304,7 @@ no schema change.
       - **This is the blueprint rule, proven mechanically**
 - [ ] **4.5** App still registers, heartbeats and goes active/inactive in Firestore
       - **Verify:** Firebase Console shows `active_devices` updates on connect/disconnect
-- [ ] **4.6** Commit Phase 4
+- [x] **4.6** Commit Phase 4 — ✅ **`6ce7b11`** 2026-10-12
       - Message: `refactor(app): extract Device/Message/Sos repositories; remove all Firebase imports from views`
 
 > **4.4 is the milestone of the whole restructure.** Screenshot it.
