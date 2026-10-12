@@ -337,9 +337,14 @@ Now the logic has somewhere to go, because the repositories exist.
       - View keeps: widgets, dialog construction, adapter management, priority theme rendering
       - MessagesFragment 348 → **298 lines**; MessagesPresenter 127; MessagesContract 58
       - **Verify:** compiles ✅ — *sending works* **not yet verified (needs device)**
-- [ ] **5.4** Create `presenter/SosContract.kt` + `SosPresenter.kt`
-      - Move: SOS raise/resolve, responder-only gating
-      - **Verify:** compiles
+- [x] **5.4** Create `presenter/SosContract.kt` + `SosPresenter.kt` — ✅ **2026-10-12**
+      - Move: incident queries, open-count computation, triage routing
+        (responder-name fallback to `"Responder"` when `userName` empty)
+      - View keeps: widgets, RecyclerView/adapter management, empty-state rendering
+      - `presenter/` now has 8 files — Phase 5 target met
+      - SosHubFragment 77 → **112 lines** (View boilerplate added; decisions extracted)
+      - SosPresenter 36; SosContract 34
+      - **Verify:** compiles ✅ — *triage works* **not yet verified (needs device)**
 - [x] **5.5** ~~Rename `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`~~
       - **DONE in Phase 1.7** (decision 2026-10-11). Renamed during the move.
       - **Verify:** compiles; `[RX:…]` packets still parse

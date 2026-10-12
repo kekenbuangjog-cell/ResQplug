@@ -5,19 +5,26 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
+import com.example.resqplug.model.data.SosIncident
+import com.example.resqplug.model.data.UserRole
+import com.example.resqplug.presenter.SosContract
+import com.example.resqplug.presenter.SosPresenter
 import com.example.resqplug.view.adapters.SosIncidentAdapter
 
-class SosHubFragment : Fragment() {
+class SosHubFragment : Fragment(), SosContract.View {
 
     private lateinit var rvSosIncidents: RecyclerView
     private lateinit var layoutSosEmptyState: LinearLayout
     private lateinit var tvSosActiveCount: TextView
     private lateinit var incidentAdapter: SosIncidentAdapter
+
+    private lateinit var presenter: SosPresenter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -30,6 +37,14 @@ class SosHubFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val dashActivity = activity as? DashboardActivity ?: return
+        presenter = SosPresenter(
+            meshEngine = dashActivity.MeshEngine,
+            userNameProvider = { dashActivity.userName },
+            userRoleProvider = { dashActivity.userRole }
+        )
+        presenter.attachView(this)
+
         rvSosIncidents = view.findViewById(R.id.rvSosIncidents)
         layoutSosEmptyState = view.findViewById(R.id.layoutSosEmptyState)
         tvSosActiveCount = view.findViewById(R.id.tvSosActiveCount)
@@ -38,17 +53,20 @@ class SosHubFragment : Fragment() {
         refreshSosIncidents()
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        presenter.detachView()
+    }
+
     private fun setupRecyclerView() {
         val dashActivity = activity as? DashboardActivity ?: return
         rvSosIncidents.layoutManager = LinearLayoutManager(requireContext())
 
         incidentAdapter = SosIncidentAdapter(
             incidents = emptyList(),
-            userRole = dashActivity.userRole,
+            userRole = presenter.getUserRole(),
             onTriageClick = { incident, newStatus ->
-                val responderName = if (dashActivity.userName.isNotEmpty()) dashActivity.userName else "Responder"
-                dashActivity.MeshEngine.triageIncident(incident.id, newStatus, responderName)
-                refreshSosIncidents()
+                presenter.triage(incident.id, newStatus)
             },
             onChatClick = { citizenName ->
                 dashActivity.openDirectChatWithCitizen(citizenName)
@@ -58,20 +76,37 @@ class SosHubFragment : Fragment() {
     }
 
     fun refreshSosIncidents() {
-        if (!isAdded) return
-        val dashActivity = activity as? DashboardActivity ?: return
-        val incidents = dashActivity.MeshEngine.getSosIncidents()
-        val openCount = dashActivity.MeshEngine.getOpenSosCount()
+        if (!isAdded || !::presenter.isInitialized) return
+        val incidents = presenter.getIncidents()
+        val openCount = presenter.getOpenSosCount()
 
-        tvSosActiveCount.text = "[ $openCount OPEN ]"
+        showOpenCount(openCount)
 
         if (incidents.isEmpty()) {
-            layoutSosEmptyState.visibility = View.VISIBLE
-            rvSosIncidents.visibility = View.GONE
+            showEmptyState()
         } else {
-            layoutSosEmptyState.visibility = View.GONE
-            rvSosIncidents.visibility = View.VISIBLE
-            incidentAdapter.updateData(incidents, dashActivity.userRole)
+            showIncidents(incidents, presenter.getUserRole())
         }
+    }
+
+    // SosContract.View
+
+    override fun showToast(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun showIncidents(incidents: List<SosIncident>, userRole: UserRole) {
+        layoutSosEmptyState.visibility = View.GONE
+        rvSosIncidents.visibility = View.VISIBLE
+        incidentAdapter.updateData(incidents, userRole)
+    }
+
+    override fun showEmptyState() {
+        layoutSosEmptyState.visibility = View.VISIBLE
+        rvSosIncidents.visibility = View.GONE
+    }
+
+    override fun showOpenCount(count: Int) {
+        tvSosActiveCount.text = "[ $count OPEN ]"
     }
 }
