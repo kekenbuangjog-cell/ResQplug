@@ -67,7 +67,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 
 ## Status
 
-**Position: 3 of 8 phases complete · Phase 0 partial (0.2 pending) · 29 of 57 tasks ticked · build green · not device-verified since Stage 0**
+**Position: 3 of 8 phases complete · Phase 0 partial (0.2 pending) · 30 of 57 tasks ticked · build green · not device-verified since Stage 0**
 
 | Phase | Name | State |
 |---|---|---|
