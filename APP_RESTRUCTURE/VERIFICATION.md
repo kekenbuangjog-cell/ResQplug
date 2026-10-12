@@ -146,17 +146,17 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 | 5.3 | `MessagesContract` + `MessagesPresenter` | C+D | ❌ | **0 files** | |
 | 5.4 | `SosContract` + `SosPresenter` | C | ❌ | **0 files** | |
 | 5.5 | ~~rename `SimulationEngine` → `MeshEngine`~~ | C | ✅ | **done in Phase 1.7**, ticked 2026-10-11 | struck; no longer a Phase 5 item |
-| 5.6 | break `MeshEngine` into collaborators | C+R | ❌ | still **792 lines / 30 functions** | scope corrected: **PacketParser + SeenCache only** — TxQueue has 7 lines, MeshRelay has zero code |
+| 5.6 | break `MeshEngine` into collaborators | C+R | ❌ | still **769 lines / 30 functions** | scope corrected: **PacketParser + SeenCache only** — TxQueue has 7 lines, MeshRelay has zero code |
 | 5.7 | commit Phase 5 | git | ❌ | — | |
 
 ### Phase 6 — thin the views
 
 | Task | Claim | Method | Verified | Evidence | Remarks |
 |---|---|---|---|---|---|
-| 6.1 | `MainActivity` contains only widget refs + lifecycle | C+FS | ❌ | **633 lines** (target ~150) | 3 Firebase imports, 1 call at `:579` |
-| 6.2 | `DashboardActivity` contains only fragment host | C+FS | ❌ | **668 lines** (target ~200) | 3 Firebase imports, 5 calls at `:298 :583 :599 :614 :653` |
-| 6.3 | no Activity/Fragment imports `com.google.firebase.*` | G | ❌ | **6** (target 0) | same grep as 4.4 |
-| 6.4 | no Activity/Fragment calls `Firestore` directly | G | ❌ | **6** (target 0) | |
+| 6.1 | `MainActivity` contains only widget refs + lifecycle | C+FS | ❌ | **307 lines** (target ~150) — was 633 at `decc25c`; 5.1 moved logic to MainPresenter | 0 Firebase imports |
+| 6.2 | `DashboardActivity` contains only fragment host | C+FS | ❌ | **607 lines** (target ~200) — was 668 at `decc25c` | 0 Firebase imports; 4 thin `*InFirestore` delegates remain |
+| 6.3 | no Activity/Fragment imports `com.google.firebase.*` | G | ✅ | **0** (was 6 at `decc25c`) — **already passing since 4.4** | re-check if any new file lands in `view/` |
+| 6.4 | no Activity/Fragment calls `Firestore` directly | G | ❌ | bare-word `Firestore` → **18 hits**, all *method names* + 1 comment in `DashboardActivity` — **zero real API calls**; verify line needs tightening to `FirebaseFirestore\|firebase\.firestore` | delegates to remove in 6.1/6.2 |
 | 6.5 | commit Phase 6 | git | ❌ | — | |
 
 ### Phase 7 — verify + hardware regression

@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity(), MainContract.View {
 
         // Handle Test Override Code Button
         btnTestOverride.setOnClickListener {
-            presenter.onTestOverrideClicked()
+            showTestOverrideDialog()
         }
     }
 
