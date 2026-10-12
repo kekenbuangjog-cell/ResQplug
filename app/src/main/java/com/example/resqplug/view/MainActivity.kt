@@ -24,13 +24,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.resqplug.R
+import com.example.resqplug.model.repository.DeviceRepository
 import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.view.widgets.StarfieldView
 import com.example.resqplug.model.transport.UsbConnectionReceiver
 import com.example.resqplug.model.transport.UsbDeviceHelper
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -205,7 +203,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         // Register rich hardware & phone telemetry to Firebase Firestore
-        registerDeviceToFirebase(
+        DeviceRepository.registerDevice(
             nodeId = phoneNodeId,
             dongleId = dongleId,
             hardwareName = hardwareName,
@@ -361,7 +359,7 @@ class MainActivity : AppCompatActivity() {
         connectedProductId = "0x0001"
         connectedTransportMode = "BLUETOOTH"
 
-        registerDeviceToFirebase(
+        DeviceRepository.registerDevice(
             nodeId = phoneNodeId,
             dongleId = dongleId,
             hardwareName = btHardwareName,
@@ -448,7 +446,7 @@ class MainActivity : AppCompatActivity() {
         HardwareBridge.setTestOverrideMode(phoneNodeId)
 
         // Register test node to Firebase Firestore
-        registerDeviceToFirebase(
+        DeviceRepository.registerDevice(
             nodeId = phoneNodeId,
             dongleId = testDongleId,
             hardwareName = testHardwareName,
@@ -565,69 +563,5 @@ class MainActivity : AppCompatActivity() {
                 starfieldView.tick()
             }
         }
-    }
-
-    private fun registerDeviceToFirebase(
-        nodeId: String,
-        dongleId: String,
-        hardwareName: String,
-        serialNumber: String,
-        vendorId: String,
-        productId: String,
-        transportMode: String
-    ) {
-        val db = FirebaseFirestore.getInstance()
-        val phoneModel = "${Build.MANUFACTURER} ${Build.MODEL}"
-        val androidVersion = Build.VERSION.RELEASE ?: "Unknown"
-
-        // 1. Live Presence in 'active_devices' (keyed by phoneNodeId)
-        val liveDevice = hashMapOf(
-            "nodeId" to nodeId,
-            "deviceId" to nodeId,
-            "dongleId" to dongleId,
-            "connectedDongle" to hardwareName,
-            "dongleSerial" to serialNumber,
-            "dongleVendorId" to vendorId,
-            "dongleProductId" to productId,
-            "transportMode" to transportMode,
-            "phoneManufacturer" to Build.MANUFACTURER,
-            "phoneModel" to phoneModel,
-            "androidVersion" to androidVersion,
-            "userName" to "",
-            "role" to "CITIZEN",
-            "status" to "active",
-            "platform" to "android",
-            "connected_at" to FieldValue.serverTimestamp(),
-            "last_seen" to FieldValue.serverTimestamp()
-        )
-        db.collection("active_devices")
-            .document(nodeId)
-            .set(liveDevice, SetOptions.merge())
-            .addOnSuccessListener {
-                Log.d("Firebase", "Registered active node: $nodeId with dongle: $dongleId via $transportMode")
-            }
-            .addOnFailureListener { Log.e("Firebase", "Live node registration failed", it) }
-
-        // 2. Append-Only Historical Log in 'hardware_dongle_audit' (keyed by auto-ID)
-        val auditRecord = hashMapOf(
-            "dongleId" to dongleId,
-            "dongleSerial" to serialNumber,
-            "dongleVendorId" to vendorId,
-            "dongleProductId" to productId,
-            "phoneNodeId" to nodeId,
-            "phoneManufacturer" to Build.MANUFACTURER,
-            "phoneModel" to phoneModel,
-            "androidVersion" to androidVersion,
-            "transportMode" to transportMode,
-            "hardwareName" to hardwareName,
-            "connectionState" to "DETECTED_AND_LINKED",
-            "timestamp" to FieldValue.serverTimestamp()
-        )
-        db.collection("hardware_dongle_audit")
-            .add(auditRecord)
-            .addOnSuccessListener { docRef ->
-                Log.d("Firebase", "Audit log created [ID: ${docRef.id}] for Dongle: $dongleId on $phoneModel")
-            }
-            .addOnFailureListener { Log.w("Firebase", "Audit log write failed", it) }
     }
 }

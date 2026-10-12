@@ -281,22 +281,26 @@ must compile *and run*, and Phases 1–3 were verified by compile alone.**
 Firestore with the same collection and field names as today — pure extraction,
 no schema change.
 
-- [ ] **4.1** Create `model/repository/DeviceRepository.kt`
+- [x] **4.1** Create `model/repository/DeviceRepository.kt` — ✅ **2026-10-12**
       - Move the five Firestore methods from `DashboardActivity`:
         `markDeviceActiveInFirestore()` (:563), `markDeviceInactiveInFirestore()` (:590),
         `updateUserNameInFirestore()` (:606), `updateUserRoleInFirestore()` (:645),
         `startHeartbeatLoop()` writes (:288)
       - Move `registerDeviceToFirebase()` (:577) from `MainActivity`
       - **Keep exact** collection name `active_devices` and all field strings
-      - **Verify:** compiles
-- [ ] **4.2** Create `model/repository/MessageRepository.kt`
+      - Also absorbed `MeshEngine`'s `active_devices` listener
+      - 205 lines; logcat tags `Firebase` / `Heartbeat` preserved byte-identical
+      - **Verify:** compiles ✅ `BUILD SUCCESSFUL` 2026-10-12
+- [x] **4.2** Create `model/repository/MessageRepository.kt` — ✅ **2026-10-12**
       - Message send/persist path currently inside `SimulationEngine`
-      - **Verify:** compiles
-- [ ] **4.3** Create `model/repository/SosRepository.kt`
+      - 56 lines; owns `mesh_messages` listener + 4 write sites (send, ACK, silence, bulletin)
+      - **Verify:** compiles ✅ `BUILD SUCCESSFUL` 2026-10-12
+- [x] **4.3** Create `model/repository/SosRepository.kt` — ✅ **2026-10-12**
       - SOS create/list/resolve currently inside `SimulationEngine`
-      - **Verify:** compiles
-- [ ] **4.4** Strip every `import com.google.firebase.*` from both Activities
-      - **Verify:** `grep -rn "com.google.firebase" view/` returns **nothing**
+      - 50 lines; owns `sos_incidents` listener + 2 write sites (publish, triage)
+      - **Verify:** compiles ✅ `BUILD SUCCESSFUL` 2026-10-12
+- [x] **4.4** Strip every `import com.google.firebase.*` from both Activities — ✅ **2026-10-12**
+      - **Verify:** `grep -rn "com.google.firebase" view/` returns **nothing** ✅ **0 hits**
       - **This is the blueprint rule, proven mechanically**
 - [ ] **4.5** App still registers, heartbeats and goes active/inactive in Firestore
       - **Verify:** Firebase Console shows `active_devices` updates on connect/disconnect

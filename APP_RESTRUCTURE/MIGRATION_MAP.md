@@ -20,13 +20,13 @@ Use this as the lookup table when you can't find something. Update the
 >
 > | | was | now |
 > |---|---:|---:|
-> | `MeshEngine` | 692 | **792** |
-> | `MainActivity` | 561 | **633** |
-> | `DashboardActivity` | 584 | **668** |
+> | `MeshEngine` | 692 | **769** |
+> | `MainActivity` | 561 | **567** |
+> | `DashboardActivity` | 584 | **607** |
 > | `activity7/` (deleted) | 1,562 | **1,784** |
-> | project total | 3,799 | **4,333** |
+> | project total | 3,799 | **4,494** |
 >
-> Twenty files remain. All six legacy packages are gone. The tree holds
+> Twenty-three files remain. All six legacy packages are gone. The tree holds
 > exactly the three top-level packages the blueprint wanted, and has since
 > Phase 3 — three phases early.
 
@@ -38,15 +38,15 @@ Use this as the lookup table when you can't find something. Update the
 |---|---:|---:|---|---|
 | **DELETED** (`activity7/`) | 12 | 1,784 | 3 | ✅ deleted Phase 3.1 |
 | `model/data/` | 4 | 66 | 1 | ✅ done |
-| `model/engine/` | 1 | 792 | 1 | ✅ done |
-| `model/repository/` | 3 *(new)* | *(extracted)* | 4 | ⬜ pending |
+| `model/engine/` | 1 | 769 | 1 | ✅ done |
+| `model/repository/` | 3 *(new)* | 311 | 4 | ✅ done |
 | `model/transport/` | 4 | 595 | 2 | ✅ done |
 | `presenter/` | 8 *(new)* | *(extracted)* | 5 | ⬜ pending |
-| `view/` *(moved 1, thinned 6)* | 2 | 1,301 → ~450 | 6 | ✅ moved · ⬜ thin |
+| `view/` *(moved 1, thinned 6)* | 2 | 1,301 → 1,174 → ~450 | 6 | ✅ moved · ⬜ thin |
 | `view/fragments/` | 4 | 807 | 1 | ✅ done |
 | `view/adapters/` | 4 | 495 | 1 | ✅ done |
 | `view/widgets/` | 1 | 277 | 1 | ✅ done |
-| **Remaining total** | **20** | **4,333** | | |
+| **Remaining total** | **23** | **4,494** | | |
 
 > `model/engine/` moved in **Phase 1.7**, not Phase 5 — see the note on task
 > 1.7 in [`TASKS.md`](TASKS.md). The 5.6 split is unaffected.
@@ -154,11 +154,11 @@ same-package. See task 1.2.
 All new. Sources are **extracted**, not moved — the original Activities lose
 these methods.
 
-| New path | Extracted from | Status |
-|---|---|---|
-| `model/repository/DeviceRepository.kt` | `DashboardActivity` `:563` `:590` `:606` `:645` `:288` · `MainActivity` `:577` | ⬜ |
-| `model/repository/MessageRepository.kt` | `SimulationEngine` send/persist path | ⬜ |
-| `model/repository/SosRepository.kt` | `SimulationEngine` SOS create/list/resolve | ⬜ |
+| New path | Extracted from | Lines | Status |
+|---|---|---:|---|
+| `model/repository/DeviceRepository.kt` | `DashboardActivity` `:563` `:590` `:606` `:645` `:288` · `MainActivity` `:577` · `MeshEngine` `active_devices` listener | 205 | ✅ |
+| `model/repository/MessageRepository.kt` | `MeshEngine` `mesh_messages` listener + 4 write sites | 56 | ✅ |
+| `model/repository/SosRepository.kt` | `MeshEngine` `sos_incidents` listener + 2 write sites | 50 | ✅ |
 
 > **Keep the Firestore collection name `active_devices` and every field string
 > byte-identical.** This is pure extraction — no schema change.

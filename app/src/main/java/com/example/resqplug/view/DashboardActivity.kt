@@ -20,13 +20,11 @@ import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.Priority
 import com.example.resqplug.model.engine.MeshEngine
+import com.example.resqplug.model.repository.DeviceRepository
 import com.example.resqplug.view.widgets.StarfieldView
 import com.example.resqplug.view.fragments.DashboardFragment
 import com.example.resqplug.view.fragments.MessagesFragment
 import com.example.resqplug.view.fragments.SettingsFragment
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -291,19 +289,7 @@ class DashboardActivity : AppCompatActivity() {
             while (isActive) {
                 delay(30_000L) // 30-second heartbeat pulse
                 if (isHardwareConnected() && nodeId.isNotEmpty() && nodeId != "UNKNOWN") {
-                    val pulse = hashMapOf(
-                        "last_seen" to FieldValue.serverTimestamp(),
-                        "status" to "active"
-                    )
-                    FirebaseFirestore.getInstance().collection("active_devices")
-                        .document(nodeId)
-                        .set(pulse, SetOptions.merge())
-                        .addOnSuccessListener {
-                            Log.d("Heartbeat", "Heartbeat pulse sent for node: $nodeId")
-                        }
-                        .addOnFailureListener {
-                            Log.w("Heartbeat", "Heartbeat pulse failed", it)
-                        }
+                    DeviceRepository.heartbeat(nodeId)
                 }
             }
         }
@@ -561,61 +547,25 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun markDeviceActiveInFirestore() {
-        if (nodeId.isEmpty() || nodeId == "UNKNOWN") return
-        val phoneModel = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
-        val updates = hashMapOf(
-            "nodeId" to nodeId,
-            "deviceId" to nodeId,
-            "dongleId" to dongleId,
-            "transportMode" to transportMode,
-            "connectedDongle" to hardwareName,
-            "dongleSerial" to deviceSerial,
-            "dongleVendorId" to vendorId,
-            "dongleProductId" to productId,
-            "phoneManufacturer" to android.os.Build.MANUFACTURER,
-            "phoneModel" to phoneModel,
-            "userName" to userName,
-            "role" to userRole.name,
-            "status" to "active",
-            "platform" to "android",
-            "last_seen" to FieldValue.serverTimestamp()
+        DeviceRepository.markActive(
+            nodeId = nodeId,
+            dongleId = dongleId,
+            transportMode = transportMode,
+            hardwareName = hardwareName,
+            deviceSerial = deviceSerial,
+            vendorId = vendorId,
+            productId = productId,
+            userName = userName,
+            roleName = userRole.name
         )
-        FirebaseFirestore.getInstance().collection("active_devices")
-            .document(nodeId)
-            .set(updates, SetOptions.merge())
-            .addOnSuccessListener { Log.d("Firebase", "Node $nodeId marked active in Firestore with dongle: $dongleId ($transportMode)") }
-            .addOnFailureListener { Log.e("Firebase", "Failed to mark active in Firestore", it) }
     }
 
     private fun markDeviceInactiveInFirestore() {
-        if (nodeId.isEmpty() || nodeId == "UNKNOWN") return
-        val updates = hashMapOf(
-            "nodeId" to nodeId,
-            "deviceId" to nodeId,
-            "status" to "inactive",
-            "connectedDongle" to "NONE (UNPLUGGED)",
-            "last_seen" to FieldValue.serverTimestamp()
-        )
-        FirebaseFirestore.getInstance().collection("active_devices")
-            .document(nodeId)
-            .set(updates, SetOptions.merge())
-            .addOnSuccessListener { Log.d("Firebase", "Node $nodeId marked inactive in Firestore") }
-            .addOnFailureListener { Log.e("Firebase", "Failed to mark device inactive", it) }
+        DeviceRepository.markInactive(nodeId)
     }
 
     private fun updateUserNameInFirestore(name: String) {
-        if (nodeId.isEmpty() || nodeId == "UNKNOWN") return
-        val updates = hashMapOf(
-            "nodeId" to nodeId,
-            "deviceId" to nodeId,
-            "userName" to name,
-            "last_seen" to FieldValue.serverTimestamp()
-        )
-        FirebaseFirestore.getInstance().collection("active_devices")
-            .document(nodeId)
-            .set(updates, SetOptions.merge())
-            .addOnSuccessListener { Log.d("Firebase", "User name updated to: $name for node $nodeId") }
-            .addOnFailureListener { Log.e("Firebase", "Failed to update user name", it) }
+        DeviceRepository.updateUserName(nodeId, name)
     }
 
     fun updateUserRole(role: UserRole) {
@@ -643,18 +593,7 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun updateUserRoleInFirestore(role: UserRole) {
-        if (nodeId.isEmpty() || nodeId == "UNKNOWN") return
-        val updates = hashMapOf(
-            "nodeId" to nodeId,
-            "deviceId" to nodeId,
-            "role" to role.name,
-            "last_seen" to FieldValue.serverTimestamp()
-        )
-        FirebaseFirestore.getInstance().collection("active_devices")
-            .document(nodeId)
-            .set(updates, SetOptions.merge())
-            .addOnSuccessListener { Log.d("Firebase", "User role updated to: ${role.name} for node $nodeId") }
-            .addOnFailureListener { Log.e("Firebase", "Failed to update user role", it) }
+        DeviceRepository.updateUserRole(nodeId, role.name)
     }
 
     private fun startStarfieldTwinkle(starfieldView: StarfieldView) {

@@ -8,11 +8,13 @@ import com.example.resqplug.model.data.Priority
 import com.example.resqplug.model.data.SosIncident
 import com.example.resqplug.model.data.TriageStatus
 import com.example.resqplug.model.data.UserRole
+import com.example.resqplug.model.repository.DeviceRepository
+import com.example.resqplug.model.repository.MessageRepository
+import com.example.resqplug.model.repository.SosRepository
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import java.text.SimpleDateFormat
 import java.util.Collections
@@ -113,18 +115,15 @@ class MeshEngine(private val onTick: () -> Unit) {
     private var cachedDeviceDocuments = listOf<com.google.firebase.firestore.DocumentSnapshot>()
 
     private fun listenToActiveDevices() {
-        devicesListener = db.collection("active_devices")
-            .addSnapshotListener { snapshots, error ->
-                if (error != null) {
-                    Log.e("MeshEngine", "Active devices listener error", error)
-                    return@addSnapshotListener
-                }
-
-                if (snapshots != null) {
-                    cachedDeviceDocuments = snapshots.documents
-                    rebuildMergedNodes()
-                }
+        devicesListener = DeviceRepository.listenToActiveDevices(
+            onSnapshot = { documents ->
+                cachedDeviceDocuments = documents
+                rebuildMergedNodes()
+            },
+            onError = { error ->
+                Log.e("MeshEngine", "Active devices listener error", error)
             }
+        )
     }
 
     fun recheckFreshness() {
@@ -369,110 +368,100 @@ class MeshEngine(private val onTick: () -> Unit) {
     }
 
     private fun listenToMeshMessages() {
-        messagesListener = db.collection("mesh_messages")
-            .orderBy("createdAt", Query.Direction.ASCENDING)
-            .limitToLast(120)
-            .addSnapshotListener { snapshots, error ->
-                if (error != null) {
-                    Log.e("MeshEngine", "Mesh messages listener error", error)
-                    return@addSnapshotListener
-                }
+        messagesListener = MessageRepository.listen(
+            onSnapshot = { documents ->
+                val msgList = mutableListOf<ChatMessage>()
+                for (doc in documents) {
+                    val msgId = doc.id
+                    val senderId = doc.getString("senderId") ?: ""
+                    val senderName = doc.getString("senderName") ?: "Unknown"
+                    val senderRoleStr = doc.getString("senderRole") ?: "CITIZEN"
+                    val senderRole = try { UserRole.valueOf(senderRoleStr) } catch (e: Exception) { UserRole.CITIZEN }
+                    val text = doc.getString("text") ?: ""
+                    val priorityStr = doc.getString("priority") ?: "STATUS"
+                    val priority = try { Priority.valueOf(priorityStr) } catch (e: Exception) { Priority.STATUS }
+                    val channel = doc.getString("channel") ?: "BROADCAST"
+                    val recipientId = doc.getString("recipientId")
+                    val recipientName = doc.getString("recipientName")
+                    val isSystem = doc.getBoolean("isSystem") ?: false
 
-                if (snapshots != null) {
-                    val msgList = mutableListOf<ChatMessage>()
-                    for (doc in snapshots.documents) {
-                        val msgId = doc.id
-                        val senderId = doc.getString("senderId") ?: ""
-                        val senderName = doc.getString("senderName") ?: "Unknown"
-                        val senderRoleStr = doc.getString("senderRole") ?: "CITIZEN"
-                        val senderRole = try { UserRole.valueOf(senderRoleStr) } catch (e: Exception) { UserRole.CITIZEN }
-                        val text = doc.getString("text") ?: ""
-                        val priorityStr = doc.getString("priority") ?: "STATUS"
-                        val priority = try { Priority.valueOf(priorityStr) } catch (e: Exception) { Priority.STATUS }
-                        val channel = doc.getString("channel") ?: "BROADCAST"
-                        val recipientId = doc.getString("recipientId")
-                        val recipientName = doc.getString("recipientName")
-                        val isSystem = doc.getBoolean("isSystem") ?: false
+                    val timestampStr = doc.getString("timeStr")
+                        ?: doc.getTimestamp("createdAt")?.let { formatTimestamp(it) }
+                        ?: "--:--"
 
-                        val timestampStr = doc.getString("timeStr")
-                            ?: doc.getTimestamp("createdAt")?.let { formatTimestamp(it) }
-                            ?: "--:--"
+                    val isSent = (senderId == userNode.id || (senderId.isEmpty() && senderName.equals(userNode.name, ignoreCase = true)))
 
-                        val isSent = (senderId == userNode.id || (senderId.isEmpty() && senderName.equals(userNode.name, ignoreCase = true)))
+                    val color = getNodeColorForRole(senderRole)
 
-                        val color = getNodeColorForRole(senderRole)
-
-                        msgList.add(
-                            ChatMessage(
-                                id = msgId,
-                                sender = senderName,
-                                text = text,
-                                priority = priority,
-                                isSent = isSent,
-                                isSystem = isSystem,
-                                timestamp = timestampStr,
-                                nodeColor = color,
-                                role = senderRole,
-                                senderId = senderId,
-                                channel = channel,
-                                recipientId = recipientId,
-                                recipientName = recipientName
-                            )
+                    msgList.add(
+                        ChatMessage(
+                            id = msgId,
+                            sender = senderName,
+                            text = text,
+                            priority = priority,
+                            isSent = isSent,
+                            isSystem = isSystem,
+                            timestamp = timestampStr,
+                            nodeColor = color,
+                            role = senderRole,
+                            senderId = senderId,
+                            channel = channel,
+                            recipientId = recipientId,
+                            recipientName = recipientName
                         )
-                    }
-                    val firestoreIds = msgList.map { it.id }.toSet()
-                    seenMessageIds.addAll(firestoreIds)
-                    val localOnly = messages.filter { !firestoreIds.contains(it.id) }
-                    messages.clear()
-                    messages.addAll(msgList)
-                    messages.addAll(localOnly)
-                    onTick()
+                    )
                 }
+                val firestoreIds = msgList.map { it.id }.toSet()
+                seenMessageIds.addAll(firestoreIds)
+                val localOnly = messages.filter { !firestoreIds.contains(it.id) }
+                messages.clear()
+                messages.addAll(msgList)
+                messages.addAll(localOnly)
+                onTick()
+            },
+            onError = { error ->
+                Log.e("MeshEngine", "Mesh messages listener error", error)
             }
+        )
     }
 
     private fun listenToSosIncidents() {
-        sosListener = db.collection("sos_incidents")
-            .orderBy("createdAt", Query.Direction.DESCENDING)
-            .limitToLast(60)
-            .addSnapshotListener { snapshots, error ->
-                if (error != null) {
-                    Log.e("MeshEngine", "SOS incidents listener error", error)
-                    return@addSnapshotListener
-                }
+        sosListener = SosRepository.listen(
+            onSnapshot = { documents ->
+                val incidentList = mutableListOf<SosIncident>()
+                for (doc in documents) {
+                    val incidentId = doc.id
+                    val citizenName = doc.getString("citizenName") ?: "Unknown Citizen"
+                    val distressMessage = doc.getString("distressMessage") ?: "Emergency Distress Signal"
+                    val timeStr = doc.getString("timestamp")
+                        ?: doc.getTimestamp("createdAt")?.let { formatTimestamp(it) }
+                        ?: "--:--"
+                    val hops = doc.getLong("hops")?.toInt() ?: 1
+                    val statusStr = doc.getString("triageStatus") ?: "OPEN"
+                    val triageStatus = try { TriageStatus.valueOf(statusStr) } catch (e: Exception) { TriageStatus.OPEN }
+                    val dispatchedResponder = doc.getString("dispatchedResponder")
 
-                if (snapshots != null) {
-                    val incidentList = mutableListOf<SosIncident>()
-                    for (doc in snapshots.documents) {
-                        val incidentId = doc.id
-                        val citizenName = doc.getString("citizenName") ?: "Unknown Citizen"
-                        val distressMessage = doc.getString("distressMessage") ?: "Emergency Distress Signal"
-                        val timeStr = doc.getString("timestamp")
-                            ?: doc.getTimestamp("createdAt")?.let { formatTimestamp(it) }
-                            ?: "--:--"
-                        val hops = doc.getLong("hops")?.toInt() ?: 1
-                        val statusStr = doc.getString("triageStatus") ?: "OPEN"
-                        val triageStatus = try { TriageStatus.valueOf(statusStr) } catch (e: Exception) { TriageStatus.OPEN }
-                        val dispatchedResponder = doc.getString("dispatchedResponder")
-
-                        incidentList.add(
-                            SosIncident(
-                                id = incidentId,
-                                citizenName = citizenName,
-                                distressMessage = distressMessage,
-                                timestamp = timeStr,
-                                hops = hops,
-                                triageStatus = triageStatus,
-                                dispatchedResponder = dispatchedResponder
-                            )
+                    incidentList.add(
+                        SosIncident(
+                            id = incidentId,
+                            citizenName = citizenName,
+                            distressMessage = distressMessage,
+                            timestamp = timeStr,
+                            hops = hops,
+                            triageStatus = triageStatus,
+                            dispatchedResponder = dispatchedResponder
                         )
-                    }
-
-                    sosIncidents.clear()
-                    sosIncidents.addAll(incidentList)
-                    onTick()
+                    )
                 }
+
+                sosIncidents.clear()
+                sosIncidents.addAll(incidentList)
+                onTick()
+            },
+            onError = { error ->
+                Log.e("MeshEngine", "SOS incidents listener error", error)
             }
+        )
     }
 
     private fun listenToOfficialBulletin() {
@@ -566,9 +555,7 @@ class MeshEngine(private val onTick: () -> Unit) {
             "createdAt" to FieldValue.serverTimestamp()
         )
 
-        db.collection("mesh_messages").document(msgId)
-            .set(messageDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("MeshEngine", "Failed to send mesh message", it) }
+        MessageRepository.write(msgId, messageDoc, "Failed to send mesh message")
 
         // 2. Track SOS Incidents in Firestore
         if (priority == Priority.SOS) {
@@ -585,9 +572,7 @@ class MeshEngine(private val onTick: () -> Unit) {
                 "createdAt" to FieldValue.serverTimestamp()
             )
 
-            db.collection("sos_incidents").document(incidentId)
-                .set(incidentDoc, SetOptions.merge())
-                .addOnFailureListener { Log.e("MeshEngine", "Failed to publish SOS incident", it) }
+            SosRepository.writeIncident(incidentId, incidentDoc, "Failed to publish SOS incident")
         }
 
         // 3. Track Bulletin if posted via Commander
@@ -613,9 +598,7 @@ class MeshEngine(private val onTick: () -> Unit) {
             "updatedAt" to FieldValue.serverTimestamp()
         )
 
-        db.collection("sos_incidents").document(incidentId)
-            .set(updates, SetOptions.merge())
-            .addOnFailureListener { Log.e("MeshEngine", "Failed to update SOS triage in Firestore", it) }
+        SosRepository.writeIncident(incidentId, updates, "Failed to update SOS triage in Firestore")
 
         // 2. Broadcast ACK message over mesh
         val ackText = when (status) {
@@ -638,9 +621,7 @@ class MeshEngine(private val onTick: () -> Unit) {
             "createdAt" to FieldValue.serverTimestamp()
         )
 
-        db.collection("mesh_messages").document(ackMsgId)
-            .set(ackDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("MeshEngine", "Failed to broadcast ACK message", it) }
+        MessageRepository.write(ackMsgId, ackDoc, "Failed to broadcast ACK message")
 
         onTick()
     }
@@ -681,9 +662,7 @@ class MeshEngine(private val onTick: () -> Unit) {
             "createdAt" to FieldValue.serverTimestamp()
         )
 
-        db.collection("mesh_messages").document(silenceMsgId)
-            .set(silenceDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("MeshEngine", "Failed to broadcast silence message", it) }
+        MessageRepository.write(silenceMsgId, silenceDoc, "Failed to broadcast silence message")
 
         onTick()
         return isChannelSilenceActive
@@ -725,9 +704,7 @@ class MeshEngine(private val onTick: () -> Unit) {
             "createdAt" to FieldValue.serverTimestamp()
         )
 
-        db.collection("mesh_messages").document(msgId)
-            .set(messageDoc, SetOptions.merge())
-            .addOnFailureListener { Log.e("MeshEngine", "Failed to broadcast bulletin message", it) }
+        MessageRepository.write(msgId, messageDoc, "Failed to broadcast bulletin message")
 
         onTick()
     }
