@@ -329,9 +329,14 @@ Now the logic has somewhere to go, because the repositories exist.
       - DashboardActivity 607 → **474 lines**; DashboardPresenter 253; DashboardContract 74
       - Public properties fragments read (`userName`, `userRole`, `nodeId`…) now delegate to presenter
       - **Verify:** compiles ✅ — *dashboard still updates* **not yet verified (needs device)**
-- [ ] **5.3** Create `presenter/MessagesContract.kt` + `MessagesPresenter.kt`
+- [x] **5.3** Create `presenter/MessagesContract.kt` + `MessagesPresenter.kt` — ✅ **2026-10-12**
       - Move: message send/route decisions from `MessagesFragment` + engine
-      - **Verify:** compiles; sending works
+        (channel selection BROADCAST/DIRECT, channel-silence enforcement,
+        priority cycle with Commander BULLETIN gate, per-chat message
+        filtering, node resolution for direct chats, hop/transport subtitle)
+      - View keeps: widgets, dialog construction, adapter management, priority theme rendering
+      - MessagesFragment 348 → **298 lines**; MessagesPresenter 127; MessagesContract 58
+      - **Verify:** compiles ✅ — *sending works* **not yet verified (needs device)**
 - [ ] **5.4** Create `presenter/SosContract.kt` + `SosPresenter.kt`
       - Move: SOS raise/resolve, responder-only gating
       - **Verify:** compiles

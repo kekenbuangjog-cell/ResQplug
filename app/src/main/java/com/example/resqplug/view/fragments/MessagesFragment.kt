@@ -19,15 +19,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
-import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.MeshNode
 import com.example.resqplug.model.data.Priority
+import com.example.resqplug.presenter.MessagesContract
+import com.example.resqplug.presenter.MessagesPresenter
 import com.example.resqplug.view.adapters.ActiveContactAdapter
 import com.example.resqplug.view.adapters.ConversationAdapter
 import com.example.resqplug.view.adapters.ConversationItem
 import com.example.resqplug.view.adapters.MessageAdapter
 
-class MessagesFragment : Fragment() {
+class MessagesFragment : Fragment(), MessagesContract.View {
 
     private lateinit var rvActiveContacts: RecyclerView
     private lateinit var rvConversations: RecyclerView
@@ -36,11 +37,12 @@ class MessagesFragment : Fragment() {
     private lateinit var activeContactAdapter: ActiveContactAdapter
     private lateinit var conversationAdapter: ConversationAdapter
 
+    private lateinit var presenter: MessagesPresenter
+
     // Active Chat Dialog References (if open)
     private var activeChatDialog: Dialog? = null
     private var dialogMessageAdapter: MessageAdapter? = null
-    private var currentChatRecipientId: String? = null
-    private var currentChatRecipientName: String? = null // null means public broadcast
+    private var dialogApplyPriorityTheme: ((Priority) -> Unit)? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,6 +54,14 @@ class MessagesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val dashActivity = activity as? DashboardActivity ?: return
+        presenter = MessagesPresenter(
+            meshEngine = dashActivity.MeshEngine,
+            userNameProvider = { dashActivity.userName },
+            userRoleProvider = { dashActivity.userRole }
+        )
+        presenter.attachView(this)
 
         rvActiveContacts = view.findViewById(R.id.rvActiveContacts)
         rvConversations = view.findViewById(R.id.rvConversations)
@@ -65,6 +75,7 @@ class MessagesFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        presenter.detachView()
         activeChatDialog?.dismiss()
         activeChatDialog = null
     }
@@ -97,46 +108,36 @@ class MessagesFragment : Fragment() {
     fun refreshMessages() { refreshMeshComms() }
 
     fun refreshMeshComms() {
-        if (!isAdded) return
-        val dashActivity = activity as? DashboardActivity ?: return
-        val engine = dashActivity.MeshEngine
+        if (!isAdded || !::presenter.isInitialized) return
 
-        val allNodes = engine.getAllActiveNodes()
-        val onlineCount = allNodes.count { it.isOnline }
+        val allNodes = presenter.getActiveNodes()
+        val onlineCount = presenter.getOnlineNodeCount()
         tvActiveOnlineCount.text = getString(R.string.msg_active_count, onlineCount)
 
         activeContactAdapter.updateContacts(allNodes)
 
-        // Build Conversation Items
         val convItems = mutableListOf<ConversationItem>()
-
-        // 1. Broadcast Room
         convItems.add(
             ConversationItem.BroadcastRoom(
-                activeCount = engine.getNodeCount(),
-                lastMessage = engine.getLatestMessage()
+                activeCount = presenter.getNodeCount(),
+                lastMessage = presenter.getLatestMessage()
             )
         )
-
-        // 2. Direct peer threads (other active peers)
-        for (node in engine.getNodes()) {
+        for (node in presenter.getNodes()) {
             convItems.add(
                 ConversationItem.DirectChat(
                     node = node,
-                    lastMessage = engine.getLastMessageForNode(node.name)
+                    lastMessage = presenter.getLastMessageForNode(node.name)
                 )
             )
         }
-
         conversationAdapter.updateItems(convItems)
 
-        // If chat dialog is currently open, refresh its messages
         refreshOpenChatDialog()
     }
 
     private fun openBroadcastChat() {
-        currentChatRecipientId = null
-        currentChatRecipientName = null
+        presenter.onChatOpened(recipientId = null, recipientName = null)
         showChatDialog(
             title = "📡 PUBLIC MESH BROADCAST",
             subtitle = "⚡ ONLINE • ALL NODES IN RANGE • LORA / REAL-TIME"
@@ -148,21 +149,14 @@ class MessagesFragment : Fragment() {
             openBroadcastChat()
             return
         }
-        currentChatRecipientId = node.id
-        currentChatRecipientName = node.name
-        val hopTag = when {
-            node.transport == "CLOUD" -> "CLOUD LINK • FIREBASE"
-            node.hops == 1 -> if (node.rssi != null) "1 HOP (${node.rssi} dBm) • DIRECT LORA" else "1 HOP • DIRECT LORA"
-            else -> "${node.hops} HOPS • RELAYED VIA MESH"
-        }
+        presenter.onChatOpened(recipientId = node.id, recipientName = node.name)
         showChatDialog(
             title = node.name.uppercase(),
-            subtitle = "⚡ ONLINE • $hopTag"
+            subtitle = presenter.chatSubtitleFor(node)
         )
     }
 
     private fun showChatDialog(title: String, subtitle: String) {
-        val dashActivity = activity as? DashboardActivity ?: return
         val dialog = Dialog(requireContext())
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.dialog_retro_chat)
@@ -186,7 +180,6 @@ class MessagesFragment : Fragment() {
         btnBack.setOnClickListener { dialog.dismiss() }
 
         var currentPriority = Priority.STATUS
-        val isCommander = (dashActivity.userRole == com.example.resqplug.model.data.UserRole.COMMANDER)
 
         fun applyPriorityTheme(priority: Priority) {
             currentPriority = priority
@@ -226,26 +219,18 @@ class MessagesFragment : Fragment() {
             }
         }
 
-        // Set initial default priority on chat open
         applyPriorityTheme(Priority.STATUS)
+        dialogApplyPriorityTheme = ::applyPriorityTheme
 
-        // Single Clickable Badge cycles priorities (Commander unlocks exclusive BULLETIN)
         btnPriorityCycle.setOnClickListener {
-            val nextPriority = when (currentPriority) {
-                Priority.STATUS -> Priority.EVAC
-                Priority.EVAC -> Priority.SOS
-                Priority.SOS -> if (isCommander) Priority.BULLETIN else Priority.STATUS
-                Priority.BULLETIN -> Priority.STATUS
-            }
-            applyPriorityTheme(nextPriority)
+            applyPriorityTheme(presenter.nextPriority(currentPriority))
         }
 
-        // Setup messages recycler view
         val layoutManager = LinearLayoutManager(requireContext())
         layoutManager.stackFromEnd = true
         rvDialogMessages.layoutManager = layoutManager
 
-        val filteredMessages = getFilteredMessagesForCurrentChat()
+        val filteredMessages = presenter.getFilteredMessages()
         dialogMessageAdapter = MessageAdapter(filteredMessages)
         rvDialogMessages.adapter = dialogMessageAdapter
         if (filteredMessages.isNotEmpty()) {
@@ -253,27 +238,7 @@ class MessagesFragment : Fragment() {
         }
 
         fun doSendMessage() {
-            val text = etInput.text.toString().trim()
-            if (text.isEmpty()) return
-
-            // Channel Silence Enforcement: Non-emergency status traffic is blocked during silence override
-            if (dashActivity.MeshEngine.isChannelSilenceActive && currentPriority == Priority.STATUS) {
-                Toast.makeText(requireContext(), "⚠️ MESH SILENCE ACTIVE: ONLY SOS / EVAC MESSAGES PERMITTED", Toast.LENGTH_LONG).show()
-                return
-            }
-
-            val channel = if (currentChatRecipientName == null) "BROADCAST" else "DIRECT"
-            dashActivity.sendBroadcastMessage(
-                text = text,
-                priority = currentPriority,
-                channel = channel,
-                recipientId = currentChatRecipientId,
-                recipientName = currentChatRecipientName
-            )
-            etInput.text.clear()
-            // Automatically reset back to [ STATUS ] after send
-            applyPriorityTheme(Priority.STATUS)
-            refreshMeshComms()
+            presenter.onSendRequested(etInput.text.toString().trim(), currentPriority)
         }
 
         btnSend.setOnClickListener { doSendMessage() }
@@ -289,40 +254,36 @@ class MessagesFragment : Fragment() {
         dialog.setOnDismissListener {
             activeChatDialog = null
             dialogMessageAdapter = null
-            currentChatRecipientId = null
-            currentChatRecipientName = null
+            dialogApplyPriorityTheme = null
+            presenter.onChatClosed()
         }
 
         activeChatDialog = dialog
         dialog.show()
     }
 
-    private fun getFilteredMessagesForCurrentChat(): List<ChatMessage> {
-        val dashActivity = activity as? DashboardActivity ?: return emptyList()
-        val allMsgs = dashActivity.MeshEngine.getMessages()
-        val recipient = currentChatRecipientName
+    // MessagesContract.View
 
-        return if (recipient == null) {
-            // Broadcast room shows all broadcast messages + system announcements
-            allMsgs.filter { it.channel == "BROADCAST" || it.isSystem || it.recipientName.isNullOrEmpty() }
-        } else {
-            // Direct chat shows messages between this device and target recipient + system alerts
-            allMsgs.filter {
-                it.isSystem ||
-                (it.channel == "DIRECT" && (
-                    (it.sender.equals(recipient, ignoreCase = true) && (it.recipientName.isNullOrEmpty() || it.recipientName.equals(dashActivity.userName, ignoreCase = true))) ||
-                    (it.isSent && it.recipientName?.equals(recipient, ignoreCase = true) == true)
-                )) ||
-                (!it.isSent && it.sender.equals(recipient, ignoreCase = true)) ||
-                (it.isSent && it.recipientName?.equals(recipient, ignoreCase = true) == true)
-            }
-        }
+    override fun showToast(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun clearComposeInput() {
+        activeChatDialog?.findViewById<EditText>(R.id.etDialogMessageInput)?.text?.clear()
+    }
+
+    override fun applyPriorityTheme(priority: Priority) {
+        dialogApplyPriorityTheme?.invoke(priority)
+    }
+
+    override fun refreshMessagesDisplay() {
+        refreshMeshComms()
     }
 
     private fun refreshOpenChatDialog() {
         val adapter = dialogMessageAdapter ?: return
         val dialog = activeChatDialog ?: return
-        val msgs = getFilteredMessagesForCurrentChat()
+        val msgs = presenter.getFilteredMessages()
         adapter.updateMessages(msgs)
         val rv = dialog.findViewById<RecyclerView>(R.id.rvDialogMessages)
         if (msgs.isNotEmpty()) {
@@ -331,18 +292,7 @@ class MessagesFragment : Fragment() {
     }
 
     fun openDirectChatForCitizen(citizenName: String) {
-        val dashActivity = activity as? DashboardActivity ?: return
-        val existingNode = dashActivity.MeshEngine.getAllActiveNodes()
-            .firstOrNull { it.name.equals(citizenName, ignoreCase = true) }
-
-        val targetNode = existingNode ?: MeshNode(
-            id = "node_${System.currentTimeMillis()}",
-            name = citizenName,
-            color = Color.parseColor("#3498DB"),
-            isOnline = true,
-            hops = 1,
-            isYou = false
-        )
+        val targetNode = presenter.resolveNodeForCitizen(citizenName)
         openChatForNode(targetNode)
     }
 }
