@@ -372,8 +372,12 @@ Now the logic has somewhere to go, because the repositories exist.
       - `handleInboundRadioPacket` now delegates pure parsing to `PacketParser.parse()`
         (sealed `ParsedPacket`: Beacon/Message/Sos) and applies side effects in a `when`
       - **Verify:** compiles ✅ — *full Bluetooth end-to-end test* **not yet verified (needs device; hardware session 0.2 + 4.5 + 5.1)**
-- [ ] **5.7** Commit Phase 5
-      - Message: `refactor(app): introduce MVP presenters; split MeshEngine into parser/cache/queue/relay`
+- [x] **5.7** Commit Phase 5 — ✅ **2026-10-12**
+      - Message: `refactor(app): introduce MVP presenters; split MeshEngine into PacketParser + SeenCache`
+      - **Phase 5 code landed incrementally:** `31984e2` (5.1) · `b57e8f2` (5.2) · `23065a2` (5.3) · `3ea2f0d` (5.4) · `635280b` (5.6)
+      - 5.7 is the umbrella docs commit marking the phase complete.
+      - `presenter/` = 8 files / 1,006 lines · `model/engine/` = 3 files / 844 lines
+      - project total **33 files / 5,167 lines**
 
 > **5.6 needs its own commit** and its own run of the hardware test. Do not
 > bundle it with 5.1–5.5.

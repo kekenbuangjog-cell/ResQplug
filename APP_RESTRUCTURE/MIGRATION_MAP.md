@@ -20,15 +20,16 @@ Use this as the lookup table when you can't find something. Update the
 >
 > | | was | now |
 > |---|---:|---:|
-> | `MeshEngine` | 692 | **769** |
-> | `MainActivity` | 561 | **567** |
-> | `DashboardActivity` | 584 | **607** |
+> | `MeshEngine` | 692 | **727** |
+> | `MainActivity` | 561 | **307** |
+> | `DashboardActivity` | 584 | **474** |
 > | `activity7/` (deleted) | 1,562 | **1,784** |
-> | project total | 3,799 | **4,494** |
+> | project total | 3,799 | **5,167** |
 >
-> Twenty-three files remain. All six legacy packages are gone. The tree holds
+> Thirty-three files remain. All six legacy packages are gone. The tree holds
 > exactly the three top-level packages the blueprint wanted, and has since
-> Phase 3 — three phases early.
+> Phase 3 — three phases early. Phase 5 added `presenter/` (8 files) and split
+> `MeshEngine` into `PacketParser` + `SeenCache`.
 
 ---
 
@@ -38,15 +39,15 @@ Use this as the lookup table when you can't find something. Update the
 |---|---:|---:|---|---|
 | **DELETED** (`activity7/`) | 12 | 1,784 | 3 | ✅ deleted Phase 3.1 |
 | `model/data/` | 4 | 66 | 1 | ✅ done |
-| `model/engine/` | 1 | 769 | 1 | ✅ done |
+| `model/engine/` | 3 | 844 | 1, 5.6 | ✅ done |
 | `model/repository/` | 3 *(new)* | 311 | 4 | ✅ done |
 | `model/transport/` | 4 | 595 | 2 | ✅ done |
-| `presenter/` | 8 *(new)* | *(extracted)* | 5 | ⬜ pending |
-| `view/` *(moved 1, thinned 6)* | 2 | 1,301 → 1,174 → ~450 | 6 | ✅ moved · ⬜ thin |
-| `view/fragments/` | 4 | 807 | 1 | ✅ done |
+| `presenter/` | 8 *(new)* | 1,006 | 5 | ✅ done |
+| `view/` *(moved 1, thinned 6)* | 2 | 781 | 6 | ✅ moved · 🟡 thinned 5.1–5.2 |
+| `view/fragments/` | 4 | 792 | 1 | ✅ done |
 | `view/adapters/` | 4 | 495 | 1 | ✅ done |
 | `view/widgets/` | 1 | 277 | 1 | ✅ done |
-| **Remaining total** | **23** | **4,494** | | |
+| **Remaining total** | **33** | **5,167** | | |
 
 > `model/engine/` moved in **Phase 1.7**, not Phase 5 — see the note on task
 > 1.7 in [`TASKS.md`](TASKS.md). The 5.6 split is unaffected.
@@ -118,11 +119,13 @@ same-package. See task 1.2.
 
 ---
 
-## `model/engine/` · 1 file · 792 lines
+## `model/engine/` · 3 files · 844 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|
-| `simulation/SimulationEngine.kt` | `model/engine/MeshEngine.kt` | 792 | ✅ moved + renamed Phase 1.7 |
+| `simulation/SimulationEngine.kt` | `model/engine/MeshEngine.kt` | 727 | ✅ moved + renamed Phase 1.7 · ✅ split 5.6 |
+| — | `model/engine/PacketParser.kt` *(new)* | 99 | ✅ extracted Phase 5.6 |
+| — | `model/engine/SeenCache.kt` *(new)* | 18 | ✅ extracted Phase 5.6 |
 
 > **Moved in Phase 1.7, not 5.5.** Leaving one file in `simulation/` for four
 > phases was untidy; killing the package in Phase 1 leaves a clean tree. The
@@ -145,7 +148,8 @@ same-package. See task 1.2.
 >
 > The 792-line split into `PacketParser` / `SeenCache` is task **5.6**. The
 > plan also named `TxQueue` and `MeshRelay`, but research during Stage 0 found
-> **no code for either** — see TASKS 5.6.
+> **no code for either** — see TASKS 5.6. **Done 2026-10-12:** MeshEngine
+> 769 → **727**, PacketParser 99, SeenCache 18.
 
 ---
 
@@ -208,20 +212,20 @@ silently alter stored data.
 
 ---
 
-## `presenter/` (Phase 5) · 8 new files
+## `presenter/` (Phase 5) · 8 new files · 1,006 lines
 
-All new. One Contract + one Presenter per screen.
+All new. One Contract + one Presenter per screen. **Done 2026-10-12.**
 
-| New path | Responsibilities taken from | Status |
-|---|---|---|
-| `presenter/MainContract.kt` | — | ⬜ |
-| `presenter/MainPresenter.kt` | `MainActivity` — BT permissions, attach/detach, connection sequence, transport selection | ⬜ |
-| `presenter/DashboardContract.kt` | — | ⬜ |
-| `presenter/DashboardPresenter.kt` | `DashboardActivity` — heartbeat, freshness ticker, role gating, transport status | ⬜ |
-| `presenter/MessagesContract.kt` | — | ⬜ |
-| `presenter/MessagesPresenter.kt` | `MessagesFragment` + engine — send/route | ⬜ |
-| `presenter/SosContract.kt` | — | ⬜ |
-| `presenter/SosPresenter.kt` | `SosHubFragment` + engine — raise/resolve, responder gating | ⬜ |
+| New path | Responsibilities taken from | Lines | Status |
+|---|---|---:|---|
+| `presenter/MainContract.kt` | — | 67 | ✅ |
+| `presenter/MainPresenter.kt` | `MainActivity` — BT permissions, attach/detach, connection sequence, transport selection | 357 | ✅ |
+| `presenter/DashboardContract.kt` | — | 74 | ✅ |
+| `presenter/DashboardPresenter.kt` | `DashboardActivity` — heartbeat, freshness ticker, role gating, transport status | 253 | ✅ |
+| `presenter/MessagesContract.kt` | — | 58 | ✅ |
+| `presenter/MessagesPresenter.kt` | `MessagesFragment` + engine — send/route | 127 | ✅ |
+| `presenter/SosContract.kt` | — | 34 | ✅ |
+| `presenter/SosPresenter.kt` | `SosHubFragment` + engine — raise/resolve, responder gating | 36 | ✅ |
 
 ---
 
@@ -229,8 +233,8 @@ All new. One Contract + one Presenter per screen.
 
 | Old path | New path | Lines | Target | Status |
 |---|---|---:|---|---|
-| `MainActivity.kt` | `view/MainActivity.kt` | 633 | ~150 | ✅ moved · ⬜ thin Phase 6 |
-| `DashboardActivity.kt` | `view/DashboardActivity.kt` | 668 | ~200 | ✅ moved Phase 1.6 · ⬜ thin Phase 6 |
+| `MainActivity.kt` | `view/MainActivity.kt` | 633 → **307** | ~150 | ✅ moved · 🟡 thinned 5.1 |
+| `DashboardActivity.kt` | `view/DashboardActivity.kt` | 668 → **474** | ~200 | ✅ moved Phase 1.6 · 🟡 thinned 5.2 |
 
 **+1 line each** is `import com.example.resqplug.R`. `R` is generated in the
 namespace package `com.example.resqplug`; both files left it, so both now
