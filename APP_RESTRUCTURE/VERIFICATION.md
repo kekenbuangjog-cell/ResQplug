@@ -141,7 +141,7 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 
 | Task | Claim | Method | Verified | Evidence | Remarks |
 |---|---|---|---|---|---|
-| 5.1 | `MainContract` + `MainPresenter` | C+D | ❌ | `presenter/` → **0 files** | |
+| 5.1 | `MainContract` + `MainPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · MainActivity 567→**307** · MainPresenter 357 · MainContract 67 | connect flow over Bluetooth **not device-verified** |
 | 5.2 | `DashboardContract` + `DashboardPresenter` | C+D | ❌ | **0 files** | |
 | 5.3 | `MessagesContract` + `MessagesPresenter` | C+D | ❌ | **0 files** | |
 | 5.4 | `SosContract` + `SosPresenter` | C | ❌ | **0 files** | |

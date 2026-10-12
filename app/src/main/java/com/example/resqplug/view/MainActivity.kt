@@ -1,13 +1,11 @@
 package com.example.resqplug.view
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -18,32 +16,34 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.resqplug.R
-import com.example.resqplug.model.repository.DeviceRepository
-import com.example.resqplug.model.transport.HardwareBridge
-import com.example.resqplug.view.widgets.StarfieldView
 import com.example.resqplug.model.transport.UsbConnectionReceiver
-import com.example.resqplug.model.transport.UsbDeviceHelper
+import com.example.resqplug.presenter.MainContract
+import com.example.resqplug.presenter.MainPresenter
+import com.example.resqplug.view.widgets.StarfieldView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), MainContract.View {
 
     private val frameDurationMs = 125L // 8 FPS = 125ms per frame step
     private val loadingDelayMs = 2000L // 2s simulated connecting sequence
 
-    private lateinit var usbHelper: UsbDeviceHelper
-    private lateinit var bluetoothHelper: com.example.resqplug.model.transport.BluetoothTransport
+    private lateinit var presenter: MainPresenter
     private var usbReceiver: UsbConnectionReceiver? = null
-    private var isDeviceConnected = false
-    private var isConnecting = false
-    private var connectedDeviceId: String = ""
+
+    private lateinit var tvEmoticon: TextView
+    private lateinit var tvSearchingStatus: TextView
+    private lateinit var tvDeviceId: TextView
+    private lateinit var btnConnectBluetooth: Button
+    private lateinit var btnTestOverride: Button
+    private lateinit var starfieldView: StarfieldView
+
+    private lateinit var bluetoothPermissionLauncher: androidx.activity.result.ActivityResultLauncher<Array<String>>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,41 +57,44 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        usbHelper = UsbDeviceHelper(this)
+        presenter = MainPresenter(this)
 
-        val tvEmoticon = findViewById<TextView>(R.id.tvEmoticon)
-        val tvSearchingStatus = findViewById<TextView>(R.id.tvSearchingStatus)
-        val tvDeviceId = findViewById<TextView>(R.id.tvDeviceId)
-        val btnConnectBluetooth = findViewById<Button>(R.id.btnConnectBluetooth)
-        val btnTestOverride = findViewById<Button>(R.id.btnTestOverride)
-        val starfieldView = findViewById<StarfieldView>(R.id.starfieldView)
+        tvEmoticon = findViewById(R.id.tvEmoticon)
+        tvSearchingStatus = findViewById(R.id.tvSearchingStatus)
+        tvDeviceId = findViewById(R.id.tvDeviceId)
+        btnConnectBluetooth = findViewById(R.id.btnConnectBluetooth)
+        btnTestOverride = findViewById(R.id.btnTestOverride)
+        starfieldView = findViewById(R.id.starfieldView)
 
-        bluetoothHelper = com.example.resqplug.model.transport.BluetoothTransport(this)
+        bluetoothPermissionLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            val granted = permissions.entries.all { it.value }
+            presenter.onBluetoothPermissionResult(granted)
+        }
+
+        presenter.attachView(this)
 
         // 8 FPS Stepped Dot Searching Animation
-        startSteppedSearchingAnimation(tvSearchingStatus)
+        startSteppedSearchingAnimation()
 
         // 8 FPS Emoticon Blink
-        startEmoticonBlink(tvEmoticon)
+        startEmoticonBlink()
 
         // 8 FPS Starfield Twinkle
         startStarfieldTwinkle(starfieldView)
 
         // Handle USB intent from manifest auto-launch (e.g. app launched by plugging in device)
-        handleUsbIntent(intent)
+        presenter.onNewUsbIntent(intent)
 
         // Handle Bluetooth Connection Button
         btnConnectBluetooth.setOnClickListener {
-            if (!isDeviceConnected && !isConnecting) {
-                checkBluetoothPermissionsAndConnect(tvSearchingStatus, tvDeviceId)
-            }
+            presenter.onBluetoothConnectClicked()
         }
 
         // Handle Test Override Code Button
         btnTestOverride.setOnClickListener {
-            if (!isDeviceConnected && !isConnecting) {
-                showTestOverrideDialog(tvSearchingStatus, tvDeviceId)
-            }
+            presenter.onTestOverrideClicked()
         }
     }
 
@@ -100,13 +103,13 @@ class MainActivity : AppCompatActivity() {
 
         // Register USB attach/detach receiver
         usbReceiver = UsbConnectionReceiver(
-            onDeviceAttached = { device -> onUsbDeviceAttached(device) },
-            onDeviceDetached = { device -> onUsbDeviceDetached(device) }
+            onDeviceAttached = { device -> presenter.onUsbDeviceAttached(device) },
+            onDeviceDetached = { device -> presenter.onUsbDeviceDetached(device) }
         )
         registerReceiver(usbReceiver, usbReceiver!!.createIntentFilter())
 
         // Scan for already-connected devices (e.g. device was already plugged in before app launched)
-        scanForExistingDevices()
+        presenter.scanForExistingDevices()
     }
 
     override fun onStop() {
@@ -114,140 +117,122 @@ class MainActivity : AppCompatActivity() {
         usbReceiver?.let { unregisterReceiver(it) }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        presenter.detachView()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleUsbIntent(intent)
+        presenter.onNewUsbIntent(intent)
     }
 
-    private fun handleUsbIntent(intent: Intent?) {
-        if (intent?.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) {
-            val device: UsbDevice? = IntentCompat.getParcelableExtra(
-                intent,
-                UsbManager.EXTRA_DEVICE,
-                UsbDevice::class.java
-            )
-            device?.let { onUsbDeviceAttached(it) }
-        }
+    // region MainContract.View
+
+    override fun showSearchingAnimation() {
+        startSteppedSearchingAnimation()
     }
 
-    private fun scanForExistingDevices() {
-        val device = usbHelper.findResQPlugDevice()
-        if (device != null && !isDeviceConnected) {
-            onUsbDeviceAttached(device)
-        }
+    override fun showToast(message: String, long: Boolean) {
+        Toast.makeText(this, message, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
     }
 
-    private fun onUsbDeviceAttached(device: UsbDevice) {
-        if (!usbHelper.isResQPlugDevice(device)) return
-        if (isDeviceConnected || isConnecting) return
-
-        val tvSearchingStatus = findViewById<TextView>(R.id.tvSearchingStatus)
-        val tvDeviceId = findViewById<TextView>(R.id.tvDeviceId)
-
-        runOnUiThread {
-            startConnectionSequence(device, tvSearchingStatus, tvDeviceId)
-        }
+    override fun showStatus(text: String, colorRes: Int) {
+        tvSearchingStatus.text = text
+        tvSearchingStatus.setTextColor(getColor(colorRes))
     }
 
-    private fun onUsbDeviceDetached(device: UsbDevice) {
-        if (!isDeviceConnected) return
-        val detachedId = usbHelper.getUniqueDeviceId(device)
-        if (connectedDeviceId.isNotEmpty() && detachedId != connectedDeviceId) return
-
-        val tvSearchingStatus = findViewById<TextView>(R.id.tvSearchingStatus)
-        val tvDeviceId = findViewById<TextView>(R.id.tvDeviceId)
-
-        runOnUiThread {
-            isDeviceConnected = false
-            isConnecting = false
-            tvSearchingStatus.text = getString(R.string.splash_searching)
-            tvSearchingStatus.setTextColor(getColor(R.color.accent_green))
-            tvDeviceId.visibility = View.GONE
-            startSteppedSearchingAnimation(tvSearchingStatus)
-        }
+    override fun requestBluetoothPermissions(permissions: Array<String>) {
+        bluetoothPermissionLauncher.launch(permissions)
     }
 
-    private var phoneNodeId: String = ""
-    private var connectedDongleId: String = "RQP-POD-01"
-    private var connectedHardwareName: String = "ESP32 Node"
-    private var connectedSerial: String = ""
-    private var connectedVendorId: String = ""
-    private var connectedProductId: String = ""
-    private var connectedTransportMode: String = "USB_OTG"
-
-    private fun startConnectionSequence(
-        device: UsbDevice,
-        tvStatus: TextView,
-        tvDeviceId: TextView
+    override fun runLinkingAnimation(
+        initialStatus: String,
+        initialColorRes: Int,
+        dotFrames: Array<String>,
+        onLinked: () -> Unit
     ) {
-        isConnecting = true
-        phoneNodeId = usbHelper.getPhoneNodeId(this)
-        val hardwareName = usbHelper.getHardwareName(device)
-        val serialNumber = usbHelper.getSerialNumber(device)
-        val vendorIdHex = usbHelper.getVendorIdHex(device)
-        val productIdHex = usbHelper.getProductIdHex(device)
-        val dongleId = usbHelper.getUniqueDeviceId(device)
-
-        connectedDeviceId = phoneNodeId
-        connectedDongleId = dongleId
-        connectedHardwareName = hardwareName
-        connectedSerial = serialNumber
-        connectedVendorId = vendorIdHex
-        connectedProductId = productIdHex
-        connectedTransportMode = "USB_OTG"
-        HardwareBridge.attachUsbSession(
-            name = hardwareName,
-            id = dongleId,
-            serial = serialNumber,
-            phoneNodeId = phoneNodeId
-        )
-
-        // Register rich hardware & phone telemetry to Firebase Firestore
-        DeviceRepository.registerDevice(
-            nodeId = phoneNodeId,
-            dongleId = dongleId,
-            hardwareName = hardwareName,
-            serialNumber = serialNumber,
-            vendorId = vendorIdHex,
-            productId = productIdHex,
-            transportMode = "USB_OTG"
-        )
-
         lifecycleScope.launch {
-            // Phase 1: Show detected dongle chip with amber text
-            tvStatus.text = "[ DETECTED: $hardwareName ]"
-            tvStatus.setTextColor(getColor(R.color.alert_amber))
+            tvSearchingStatus.text = initialStatus
+            tvSearchingStatus.setTextColor(getColor(initialColorRes))
 
-            // Animate 8-bit connection dots
-            val connectDots = arrayOf(
-                "[ LINKING TO $hardwareName     ]",
-                "[ LINKING TO $hardwareName .   ]",
-                "[ LINKING TO $hardwareName . . ]",
-                "[ LINKING TO $hardwareName . . . ]"
-            )
             var step = 0
             val totalTicks = (loadingDelayMs / frameDurationMs).toInt()
             for (tick in 0 until totalTicks) {
                 delay(frameDurationMs * 2)
-                tvStatus.text = connectDots[step % connectDots.size]
+                tvSearchingStatus.text = dotFrames[step % dotFrames.size]
                 step++
             }
 
-            // Phase 2: Show "LINKED" with green text + phone's permanent Node ID
-            isDeviceConnected = true
-            isConnecting = false
-            tvStatus.text = "[ ⚡ ESP32 HARDWARE LINKED ]"
-            tvStatus.setTextColor(getColor(R.color.accent_green_alt))
-            tvDeviceId.text = "NODE ID: $phoneNodeId"
-            tvDeviceId.visibility = View.VISIBLE
-
-            // Phase 3: Wait 1.5s then fade smoothly to dashboard
-            delay(1500L)
-            startFadeToDashboard()
+            onLinked()
         }
     }
 
-    private fun showTestOverrideDialog(tvStatus: TextView, tvDeviceId: TextView) {
+    override fun showLinkedAndShowNodeId(linkedStatus: String, linkedColorRes: Int, nodeId: String) {
+        tvSearchingStatus.text = linkedStatus
+        tvSearchingStatus.setTextColor(getColor(linkedColorRes))
+        tvDeviceId.text = "NODE ID: $nodeId"
+        tvDeviceId.visibility = View.VISIBLE
+    }
+
+    override fun fadeToDashboard(info: MainContract.ConnectionInfo) {
+        val mainLayout = findViewById<FrameLayout>(R.id.main)
+
+        // Create fade overlay
+        val fadeOverlay = View(this)
+        fadeOverlay.setBackgroundColor(Color.BLACK)
+        fadeOverlay.alpha = 0f
+        mainLayout.addView(fadeOverlay)
+
+        lifecycleScope.launch {
+            // 8 ticks x 125ms = 1000ms fade to black
+            for (tick in 0 until 8) {
+                delay(frameDurationMs)
+                val alpha = (tick + 1) * 0.125f
+                fadeOverlay.alpha = alpha.coerceAtMost(1f)
+            }
+            fadeOverlay.alpha = 1f
+
+            // Launch dashboard with Phone Node ID and attached dongle telemetry
+            val intent = Intent(this@MainActivity, DashboardActivity::class.java).apply {
+                putExtra("NODE_ID", info.nodeId)
+                putExtra("DEVICE_ID", info.nodeId)
+                putExtra("DONGLE_ID", info.dongleId)
+                putExtra("HARDWARE_NAME", info.hardwareName)
+                putExtra("DEVICE_SERIAL", info.serial)
+                putExtra("VENDOR_ID", info.vendorId)
+                putExtra("PRODUCT_ID", info.productId)
+                putExtra("TRANSPORT", info.transportMode)
+            }
+            startActivity(intent)
+            finish()
+        }
+    }
+
+    override fun showFailedAndReset(failStatus: String, failColorRes: Int, toastMessage: String, resetDelayMs: Long) {
+        tvSearchingStatus.text = failStatus
+        tvSearchingStatus.setTextColor(getColor(failColorRes))
+        Toast.makeText(this, toastMessage, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            delay(resetDelayMs)
+            tvSearchingStatus.text = getString(R.string.splash_searching)
+            tvSearchingStatus.setTextColor(getColor(R.color.accent_green))
+            startSteppedSearchingAnimation()
+        }
+    }
+
+    override fun onDetachedReset() {
+        lifecycleScope.launch {
+            tvSearchingStatus.text = getString(R.string.splash_searching)
+            tvSearchingStatus.setTextColor(getColor(R.color.accent_green))
+            tvDeviceId.visibility = View.GONE
+            startSteppedSearchingAnimation()
+        }
+    }
+
+    // endregion
+
+    private fun showTestOverrideDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_test_override, null)
         val etTestCode = dialogView.findViewById<EditText>(R.id.etTestCode)
         val tvFeedback = dialogView.findViewById<TextView>(R.id.tvTestFeedback)
@@ -269,7 +254,7 @@ class MainActivity : AppCompatActivity() {
             val code = etTestCode.text.toString().trim()
             if (code.equals("T3ST", ignoreCase = true)) {
                 dialog.dismiss()
-                startTestModeSequence(tvStatus, tvDeviceId)
+                presenter.onTestOverrideClicked()
             } else {
                 tvFeedback.text = "[ ACCESS DENIED: INVALID CODE ]"
                 tvFeedback.visibility = View.VISIBLE
@@ -279,252 +264,7 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private val bluetoothPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val granted = permissions.entries.all { it.value }
-        val tvSearchingStatus = findViewById<TextView>(R.id.tvSearchingStatus)
-        val tvDeviceId = findViewById<TextView>(R.id.tvDeviceId)
-        if (granted) {
-            connectToResQPlugBluetooth(tvSearchingStatus, tvDeviceId)
-        } else {
-            Toast.makeText(this, "[ ⚠️ BLUETOOTH PERMISSION DENIED ]", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun checkBluetoothPermissionsAndConnect(tvStatus: TextView, tvDeviceId: TextView) {
-        if (!bluetoothHelper.isBluetoothSupported()) {
-            Toast.makeText(this, "[ ❌ BLUETOOTH NOT SUPPORTED ON THIS DEVICE ]", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (!bluetoothHelper.isBluetoothEnabled()) {
-            Toast.makeText(this, "[ ⚠️ PLEASE TURN ON BLUETOOTH IN SETTINGS ]", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val connectGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-            val scanGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
-            if (!connectGranted || !scanGranted) {
-                bluetoothPermissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.BLUETOOTH_CONNECT,
-                        Manifest.permission.BLUETOOTH_SCAN
-                    )
-                )
-                return
-            }
-        } else {
-            val locGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (!locGranted) {
-                bluetoothPermissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    )
-                )
-                return
-            }
-        }
-
-        connectToResQPlugBluetooth(tvStatus, tvDeviceId)
-    }
-
-    private fun connectToResQPlugBluetooth(tvStatus: TextView, tvDeviceId: TextView) {
-        val device = bluetoothHelper.findPairedResQPlugDevice()
-        if (device == null) {
-            Toast.makeText(
-                this,
-                "[ ⚠️ 'ResQPlug-Radio-01' NOT FOUND IN PAIRED DEVICES.\nPLEASE PAIR IT IN ANDROID SETTINGS FIRST! ]",
-                Toast.LENGTH_LONG
-            ).show()
-            return
-        }
-
-        isConnecting = true
-        phoneNodeId = usbHelper.getPhoneNodeId(this)
-        val btHardwareName = device.name ?: "ESP32 BT Pod"
-        val btAddress = device.address
-        val dongleId = if (btHardwareName.startsWith("ResQPlug-", ignoreCase = true)) {
-            btHardwareName.removePrefix("ResQPlug-").trim()
-        } else {
-            "RQP-BT-" + btAddress.replace(":", "").takeLast(6).uppercase()
-        }
-
-        connectedDeviceId = phoneNodeId
-        connectedDongleId = dongleId
-        connectedHardwareName = btHardwareName
-        connectedSerial = btAddress
-        connectedVendorId = "0xBT"
-        connectedProductId = "0x0001"
-        connectedTransportMode = "BLUETOOTH"
-
-        DeviceRepository.registerDevice(
-            nodeId = phoneNodeId,
-            dongleId = dongleId,
-            hardwareName = btHardwareName,
-            serialNumber = btAddress,
-            vendorId = "0xBT",
-            productId = "0x0001",
-            transportMode = "BLUETOOTH"
-        )
-
-        lifecycleScope.launch {
-            tvStatus.text = "[ CONNECTING VIA BLUETOOTH... ]"
-            tvStatus.setTextColor(getColor(R.color.signal_cyan))
-
-            val connectDots = arrayOf(
-                "[ LINKING TO $btHardwareName     ]",
-                "[ LINKING TO $btHardwareName .   ]",
-                "[ LINKING TO $btHardwareName . . ]",
-                "[ LINKING TO $btHardwareName . . . ]"
-            )
-            var step = 0
-            val totalTicks = (loadingDelayMs / frameDurationMs).toInt()
-            for (tick in 0 until totalTicks) {
-                delay(frameDurationMs * 2)
-                tvStatus.text = connectDots[step % connectDots.size]
-                step++
-            }
-
-            // Connect SPP socket
-            val connected = kotlinx.coroutines.Dispatchers.IO.let {
-                kotlinx.coroutines.withContext(it) {
-                    bluetoothHelper.connectToDevice(device)
-                }
-            }
-
-            if (connected) {
-                HardwareBridge.attachBluetoothSession(
-                    helper = bluetoothHelper,
-                    name = btHardwareName,
-                    id = dongleId,
-                    serial = btAddress,
-                    phoneNodeId = phoneNodeId
-                )
-                isDeviceConnected = true
-                isConnecting = false
-                tvStatus.text = "[ 📶 BLUETOOTH POD LINKED ]"
-                tvStatus.setTextColor(getColor(R.color.signal_cyan))
-                tvDeviceId.text = "NODE ID: $phoneNodeId"
-                tvDeviceId.visibility = View.VISIBLE
-
-                delay(1500L)
-                startFadeToDashboard()
-            } else {
-                isConnecting = false
-                tvStatus.text = "[ ❌ BLUETOOTH CONNECTION FAILED ]"
-                tvStatus.setTextColor(getColor(R.color.alert_red))
-                Toast.makeText(this@MainActivity, "Failed to connect to $btHardwareName. Ensure it is powered on!", Toast.LENGTH_SHORT).show()
-                delay(2000L)
-                tvStatus.text = getString(R.string.splash_searching)
-                tvStatus.setTextColor(getColor(R.color.accent_green))
-                startSteppedSearchingAnimation(tvStatus)
-            }
-        }
-    }
-
-    private fun startTestModeSequence(
-        tvStatus: TextView,
-        tvDeviceId: TextView
-    ) {
-        isConnecting = true
-        phoneNodeId = usbHelper.getPhoneNodeId(this)
-        val testHardwareName = "ESP32 DevKit (T3ST Test Mode)"
-        val testSerial = "T3ST-SIM-001"
-        val testVendorId = "0x303A"
-        val testProductId = "0x0002"
-        val testDongleId = "RQP-TEST-OVERRIDE"
-
-        connectedDeviceId = phoneNodeId
-        connectedDongleId = testDongleId
-        connectedHardwareName = testHardwareName
-        connectedSerial = testSerial
-        connectedVendorId = testVendorId
-        connectedProductId = testProductId
-        connectedTransportMode = "TEST_OVERRIDE"
-        HardwareBridge.setTestOverrideMode(phoneNodeId)
-
-        // Register test node to Firebase Firestore
-        DeviceRepository.registerDevice(
-            nodeId = phoneNodeId,
-            dongleId = testDongleId,
-            hardwareName = testHardwareName,
-            serialNumber = testSerial,
-            vendorId = testVendorId,
-            productId = testProductId,
-            transportMode = "TEST_OVERRIDE"
-        )
-
-        lifecycleScope.launch {
-            // Phase 1: Show "TEST OVERRIDE..." with amber text
-            tvStatus.text = "[ TEST OVERRIDE: T3ST DETECTED ]"
-            tvStatus.setTextColor(getColor(R.color.alert_amber))
-
-            // Animate 8-bit connection dots
-            val connectDots = arrayOf(
-                "[ LINKING IN TEST MODE     ]",
-                "[ LINKING IN TEST MODE .   ]",
-                "[ LINKING IN TEST MODE . . ]",
-                "[ LINKING IN TEST MODE . . . ]"
-            )
-            var step = 0
-            val totalTicks = (loadingDelayMs / frameDurationMs).toInt()
-            for (tick in 0 until totalTicks) {
-                delay(frameDurationMs * 2)
-                tvStatus.text = connectDots[step % connectDots.size]
-                step++
-            }
-
-            // Phase 2: Show "LINKED" with green text + phone's permanent Node ID
-            isDeviceConnected = true
-            isConnecting = false
-            tvStatus.text = "[ ⚡ TEST OVERRIDE: T3ST LINKED ]"
-            tvStatus.setTextColor(getColor(R.color.accent_green_alt))
-            tvDeviceId.text = "NODE ID: $phoneNodeId"
-            tvDeviceId.visibility = View.VISIBLE
-
-            // Phase 3: Wait 1.5s then fade smoothly to dashboard
-            delay(1500L)
-            startFadeToDashboard()
-        }
-    }
-
-    private fun startFadeToDashboard() {
-        val mainLayout = findViewById<FrameLayout>(R.id.main)
-
-        // Create fade overlay
-        val fadeOverlay = View(this)
-        fadeOverlay.setBackgroundColor(Color.BLACK)
-        fadeOverlay.alpha = 0f
-        mainLayout.addView(fadeOverlay)
-
-        lifecycleScope.launch {
-            // 8 ticks x 125ms = 1000ms fade to black
-            for (tick in 0 until 8) {
-                delay(frameDurationMs)
-                val alpha = (tick + 1) * 0.125f
-                fadeOverlay.alpha = alpha.coerceAtMost(1f)
-            }
-            fadeOverlay.alpha = 1f
-
-            // Launch dashboard with Phone Node ID and attached dongle telemetry
-            val intent = Intent(this@MainActivity, DashboardActivity::class.java).apply {
-                putExtra("NODE_ID", phoneNodeId)
-                putExtra("DEVICE_ID", phoneNodeId)
-                putExtra("DONGLE_ID", connectedDongleId)
-                putExtra("HARDWARE_NAME", connectedHardwareName)
-                putExtra("DEVICE_SERIAL", connectedSerial)
-                putExtra("VENDOR_ID", connectedVendorId)
-                putExtra("PRODUCT_ID", connectedProductId)
-                putExtra("TRANSPORT", connectedTransportMode)
-            }
-            startActivity(intent)
-            finish()
-        }
-    }
-
-    private fun startSteppedSearchingAnimation(tvStatus: TextView) {
+    private fun startSteppedSearchingAnimation() {
         lifecycleScope.launch {
             val dotPatterns = arrayOf(
                 "[ SEARCHING FOR RESQPLUG DEVICE     ]",
@@ -534,9 +274,9 @@ class MainActivity : AppCompatActivity() {
             )
             var step = 0
             while (isActive) {
-                if (!isDeviceConnected && !isConnecting) {
+                if (!presenter.isDeviceConnected && !presenter.isConnecting) {
                     delay(frameDurationMs * 2) // Step dots every 250ms (2 ticks at 8 FPS)
-                    tvStatus.text = dotPatterns[step % dotPatterns.size]
+                    tvSearchingStatus.text = dotPatterns[step % dotPatterns.size]
                     step++
                 } else {
                     delay(frameDurationMs)
@@ -545,7 +285,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startEmoticonBlink(tvEmoticon: TextView) {
+    private fun startEmoticonBlink() {
         lifecycleScope.launch {
             var isOn = true
             while (isActive) {

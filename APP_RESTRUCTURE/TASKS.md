@@ -315,11 +315,13 @@ no schema change.
 
 Now the logic has somewhere to go, because the repositories exist.
 
-- [ ] **5.1** Create `presenter/MainContract.kt` + `MainPresenter.kt`
+- [x] **5.1** Create `presenter/MainContract.kt` + `MainPresenter.kt` — ✅ **2026-10-12**
       - Move: Bluetooth permission flow, device attach/detach handling,
         the connection sequence, transport selection
       - View keeps: widget references, `registerForActivityResult`, lifecycle
-      - **Verify:** compiles; connect flow works over Bluetooth
+      - MainActivity 567 → **307 lines**; MainPresenter 357; MainContract 67
+      - Matches the `activity7/` MVP pattern (Contract/Presenter, `presenterScope`)
+      - **Verify:** compiles ✅ — *connect flow works over Bluetooth* **not yet verified (needs device)**
 - [ ] **5.2** Create `presenter/DashboardContract.kt` + `DashboardPresenter.kt`
       - Move: heartbeat loop, freshness ticker, tab gating by role,
         transport status decisions
