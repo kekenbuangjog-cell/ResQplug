@@ -67,12 +67,15 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 
 ## Status
 
+**Position: 3 of 8 phases complete · Phase 0 partial (0.2 pending) · 29 of 57 tasks ticked · build green · not device-verified since Stage 0**
+
 | Phase | Name | State |
 |---|---|---|
 | 0 | Baseline + scaffolding | 🟡 build + baseline recorded 2026-10-11 · hardware gate (0.2) **re-pointed to after Phase 3** |
 | 1 | Mechanical moves | ✅ **done 2026-10-11** — 16 files moved, no behaviour change |
 | 2 | Transport + OTG honesty fix | ✅ **done 2026-10-11** — 4 files moved, OTG stub now honest, Test Override renamed |
-| 3 | Delete `activity7/` | ✅ **done 2026-10-11** — 12 files · 1,568 lines removed, `FirebaseAuth` gone, tree now `model/` `presenter/` `view/` |
+| 3 | Delete `activity7/` | ✅ **done 2026-10-11** — 12 files · 1,784 lines removed, `FirebaseAuth` gone, tree now `model/` `presenter/` `view/` |
+| — | **Stage 0** — launchability fix | ✅ **done 2026-10-11** — `7180d08` repaired `StarfieldView` XML refs; all line counts corrected |
 | 4 | Extract repositories | ⬜ not started |
 | 5 | Extract presenters | ⬜ not started |
 | 6 | Thin the views | ⬜ not started |

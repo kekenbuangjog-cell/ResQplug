@@ -221,7 +221,7 @@ each of its five layouts is referenced by exactly one of its own files.
       - `grep -r "esp32_led_control"` returns **nothing**
       - `FirebaseAuth` is now **entirely absent** from the app
 - [x] **3.6** Compiles — ✅ **2026-10-11 · `clean assembleDebug` BUILD SUCCESSFUL**
-      - 20 files · **3,799 lines** (was 32 · 5,367) — **12 files · 1,568 lines gone**
+      - 20 files · **4,333 lines** (was 32 · 6,138) — **12 files · 1,784 lines gone**
       - APK **10,403,848 bytes (9.92 MB)**, down 56,559 from Phase 2
       - 3 warnings, all pre-existing Android deprecations, none introduced here
       - *app launches; Bluetooth connects — **runtime pending 0.2***
@@ -326,7 +326,7 @@ Now the logic has somewhere to go, because the repositories exist.
 - [ ] **5.4** Create `presenter/SosContract.kt` + `SosPresenter.kt`
       - Move: SOS raise/resolve, responder-only gating
       - **Verify:** compiles
-- [ ] **5.5** ~~Rename `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`~~
+- [x] **5.5** ~~Rename `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`~~
       - **DONE in Phase 1.7** (decision 2026-10-11). Renamed during the move.
       - **Verify:** compiles; `[RX:…]` packets still parse
 - [ ] **5.6** Break `MeshEngine` into focused collaborators
