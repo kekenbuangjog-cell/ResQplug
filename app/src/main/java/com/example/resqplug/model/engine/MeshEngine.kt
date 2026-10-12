@@ -17,7 +17,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import java.text.SimpleDateFormat
-import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -31,7 +30,7 @@ class MeshEngine(private val onTick: () -> Unit) {
 
     // Local-first radio peer directory and message deduplication
     private val localLoraNodes = ConcurrentHashMap<String, MeshNode>()
-    private val seenMessageIds = Collections.synchronizedSet(HashSet<String>())
+    private val seenMessageIds = SeenCache()
     private val radioPacketListener = { packet: String -> handleInboundRadioPacket(packet) }
 
     private var devicesListener: ListenerRegistration? = null
@@ -202,93 +201,59 @@ class MeshEngine(private val onTick: () -> Unit) {
     }
 
     private fun handleInboundRadioPacket(rawPacket: String) {
-        if (!rawPacket.startsWith("[RX:")) return
-
         try {
-            var rssi: Int? = null
-            val rssiMatch = Regex("""RSSI:(-?\d+)""").find(rawPacket)
-            if (rssiMatch != null) {
-                rssi = rssiMatch.groupValues[1].toIntOrNull()
-            }
+            val packet = PacketParser.parse(rawPacket) ?: return
 
-            val dataIndex = rawPacket.indexOf("DATA:")
-            if (dataIndex < 0) return
-            val lastBracket = rawPacket.lastIndexOf(']')
-            if (lastBracket <= dataIndex + 5) return
-            val payload = rawPacket.substring(dataIndex + 5, lastBracket).trim().removePrefix("[").removeSuffix("]")
-
-            val parts = payload.split('|')
-            if (parts.isEmpty()) return
-
-            val tagAndId = parts[0]
-            val tag = tagAndId.substringBefore(':')
-            val id = tagAndId.substringAfter(':')
-
-            when (tag) {
-                "BCN" -> {
-                    // [BCN:ID|NAME|ROLE|HOPS]
-                    val name = if (parts.size > 1) parts[1] else id.takeLast(6).uppercase()
-                    val roleStr = if (parts.size > 2) parts[2] else "CITIZEN"
-                    val role = try { UserRole.valueOf(roleStr) } catch (e: Exception) { UserRole.CITIZEN }
-                    val hops = if (parts.size > 3) parts[3].toIntOrNull() ?: 1 else 1
-
-                    if (id != userNode.id && id.isNotEmpty()) {
-                        localLoraNodes[id] = MeshNode(
-                            id = id,
-                            name = name,
-                            color = getNodeColorForRole(role),
+            when (packet) {
+                is ParsedPacket.Beacon -> {
+                    if (packet.id != userNode.id && packet.id.isNotEmpty()) {
+                        localLoraNodes[packet.id] = MeshNode(
+                            id = packet.id,
+                            name = packet.name,
+                            color = getNodeColorForRole(packet.role),
                             isOnline = true,
-                            hops = hops,
+                            hops = packet.hops,
                             isYou = false,
-                            role = role,
-                            rssi = rssi,
+                            role = packet.role,
+                            rssi = packet.rssi,
                             transport = "LORA",
                             lastSeenMs = System.currentTimeMillis()
                         )
                         rebuildMergedNodes()
                     }
                 }
-                "MSG" -> {
-                    // [MSG:ID|FROM_ID|FROM_NAME|PRIORITY|HOPS|TEXT]
-                    val msgId = id
-                    val senderId = if (parts.size > 1) parts[1] else ""
-                    val senderName = if (parts.size > 2) parts[2] else "Unknown"
-                    val prioStr = if (parts.size > 3) parts[3] else "STATUS"
-                    val priority = try { Priority.valueOf(prioStr) } catch (e: Exception) { Priority.STATUS }
-                    val hops = if (parts.size > 4) parts[4].toIntOrNull() ?: 1 else 1
-                    val text = if (parts.size > 5) parts.drop(5).joinToString("|") else ""
-
-                    if (senderId == userNode.id) return
-                    if (seenMessageIds.contains(msgId) || messages.any { it.id == msgId }) return
-                    seenMessageIds.add(msgId)
+                is ParsedPacket.Message -> {
+                    if (packet.senderId == userNode.id) return
+                    if (seenMessageIds.contains(packet.id) || messages.any { it.id == packet.id }) return
+                    seenMessageIds.add(packet.id)
 
                     val chatMsg = ChatMessage(
-                        id = msgId,
-                        sender = senderName,
-                        text = text,
-                        priority = priority,
+                        id = packet.id,
+                        sender = packet.senderName,
+                        text = packet.text,
+                        priority = packet.priority,
                         isSent = false,
                         isSystem = false,
                         timestamp = getCurrentTime(),
                         nodeColor = getNodeColorForRole(UserRole.CITIZEN),
                         role = UserRole.CITIZEN,
-                        senderId = senderId,
+                        senderId = packet.senderId,
                         channel = "BROADCAST",
                         recipientId = null,
                         recipientName = null
                     )
                     messages.add(chatMsg)
 
-                    if (senderId.isNotEmpty()) {
-                        localLoraNodes[senderId] = MeshNode(
-                            id = senderId,
-                            name = senderName,
+                    if (packet.senderId.isNotEmpty()) {
+                        localLoraNodes[packet.senderId] = MeshNode(
+                            id = packet.senderId,
+                            name = packet.senderName,
                             color = getNodeColorForRole(UserRole.CITIZEN),
                             isOnline = true,
-                            hops = hops,
+                            hops = packet.hops,
                             isYou = false,
                             role = UserRole.CITIZEN,
-                            rssi = rssi,
+                            rssi = packet.rssi,
                             transport = "LORA",
                             lastSeenMs = System.currentTimeMillis()
                         )
@@ -297,25 +262,18 @@ class MeshEngine(private val onTick: () -> Unit) {
                         onTick()
                     }
                 }
-                "SOS" -> {
-                    // [SOS:ID|CITIZEN_ID|CITIZEN_NAME|HOPS|TEXT]
-                    val msgId = id
-                    val citizenId = if (parts.size > 1) parts[1] else ""
-                    val citizenName = if (parts.size > 2) parts[2] else "Evacuee in Distress"
-                    val hops = if (parts.size > 3) parts[3].toIntOrNull() ?: 1 else 1
-                    val text = if (parts.size > 4) parts.drop(4).joinToString("|") else ""
+                is ParsedPacket.Sos -> {
+                    if (packet.citizenId == userNode.id) return
+                    if (seenMessageIds.contains(packet.id) || messages.any { it.id == packet.id }) return
+                    seenMessageIds.add(packet.id)
 
-                    if (citizenId == userNode.id) return
-                    if (seenMessageIds.contains(msgId) || messages.any { it.id == msgId }) return
-                    seenMessageIds.add(msgId)
-
-                    val incidentId = "sos_${citizenId.ifEmpty { msgId }}"
+                    val incidentId = "sos_${packet.citizenId.ifEmpty { packet.id }}"
                     val incident = SosIncident(
                         id = incidentId,
-                        citizenName = citizenName,
-                        distressMessage = text,
+                        citizenName = packet.citizenName,
+                        distressMessage = packet.text,
                         timestamp = getCurrentTime(),
-                        hops = hops,
+                        hops = packet.hops,
                         triageStatus = TriageStatus.OPEN,
                         dispatchedResponder = null
                     )
@@ -327,32 +285,32 @@ class MeshEngine(private val onTick: () -> Unit) {
                     }
 
                     val chatMsg = ChatMessage(
-                        id = msgId,
-                        sender = citizenName,
-                        text = "🚨 SOS DISTRESS: $text",
+                        id = packet.id,
+                        sender = packet.citizenName,
+                        text = "🚨 SOS DISTRESS: ${packet.text}",
                         priority = Priority.SOS,
                         isSent = false,
                         isSystem = false,
                         timestamp = getCurrentTime(),
                         nodeColor = Color.parseColor("#E74C3C"),
                         role = UserRole.CITIZEN,
-                        senderId = citizenId,
+                        senderId = packet.citizenId,
                         channel = "BROADCAST",
                         recipientId = null,
                         recipientName = null
                     )
                     messages.add(chatMsg)
 
-                    if (citizenId.isNotEmpty()) {
-                        localLoraNodes[citizenId] = MeshNode(
-                            id = citizenId,
-                            name = citizenName,
+                    if (packet.citizenId.isNotEmpty()) {
+                        localLoraNodes[packet.citizenId] = MeshNode(
+                            id = packet.citizenId,
+                            name = packet.citizenName,
                             color = Color.parseColor("#E74C3C"),
                             isOnline = true,
-                            hops = hops,
+                            hops = packet.hops,
                             isYou = false,
                             role = UserRole.CITIZEN,
-                            rssi = rssi,
+                            rssi = packet.rssi,
                             transport = "LORA",
                             lastSeenMs = System.currentTimeMillis()
                         )

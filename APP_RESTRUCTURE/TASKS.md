@@ -348,7 +348,7 @@ Now the logic has somewhere to go, because the repositories exist.
 - [x] **5.5** ~~Rename `simulation/SimulationEngine.kt` → `model/engine/MeshEngine.kt`~~
       - **DONE in Phase 1.7** (decision 2026-10-11). Renamed during the move.
       - **Verify:** compiles; `[RX:…]` packets still parse
-- [ ] **5.6** Break `MeshEngine` into focused collaborators
+- [x] **5.6** Break `MeshEngine` into focused collaborators — ✅ **2026-10-12**
       - **Plan corrected 2026-10-11 (Stage 0).** The blueprint proposed four
         collaborators. Research against the real source found **only two have
         code to extract**:
@@ -368,7 +368,10 @@ Now the logic has somewhere to go, because the repositories exist.
         phase whose own rule is "no behaviour change." They are recorded as
         future work, not part of this restructure.
       - **Do this last** — it is the riskiest single step in the project
-      - **Verify:** compiles; **full Bluetooth end-to-end test passes**
+      - MeshEngine 769 → **727 lines**; PacketParser 99; SeenCache 18
+      - `handleInboundRadioPacket` now delegates pure parsing to `PacketParser.parse()`
+        (sealed `ParsedPacket`: Beacon/Message/Sos) and applies side effects in a `when`
+      - **Verify:** compiles ✅ — *full Bluetooth end-to-end test* **not yet verified (needs device; hardware session 0.2 + 4.5 + 5.1)**
 - [ ] **5.7** Commit Phase 5
       - Message: `refactor(app): introduce MVP presenters; split MeshEngine into parser/cache/queue/relay`
 

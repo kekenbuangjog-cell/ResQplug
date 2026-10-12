@@ -146,7 +146,7 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 | 5.3 | `MessagesContract` + `MessagesPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · MessagesFragment 348→**298** · MessagesPresenter 127 · MessagesContract 58 | sending **not device-verified** |
 | 5.4 | `SosContract` + `SosPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · SosPresenter 36 · SosContract 34 · `presenter/` = 8 files | triage **not device-verified** |
 | 5.5 | ~~rename `SimulationEngine` → `MeshEngine`~~ | C | ✅ | **done in Phase 1.7**, ticked 2026-10-11 | struck; no longer a Phase 5 item |
-| 5.6 | break `MeshEngine` into collaborators | C+R | ❌ | still **769 lines / 30 functions** | scope corrected: **PacketParser + SeenCache only** — TxQueue has 7 lines, MeshRelay has zero code |
+| 5.6 | break `MeshEngine` into collaborators | C+D+R | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · MeshEngine 769→**727** · PacketParser 99 · SeenCache 18 | scope corrected: **PacketParser + SeenCache only** — TxQueue has 7 lines, MeshRelay has zero code · full Bluetooth E2E **not device-verified** |
 | 5.7 | commit Phase 5 | git | ❌ | — | |
 
 ### Phase 6 — thin the views
