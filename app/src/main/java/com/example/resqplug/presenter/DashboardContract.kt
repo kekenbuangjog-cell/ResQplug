@@ -1,5 +1,6 @@
 package com.example.resqplug.presenter
 
+import android.hardware.usb.UsbDevice
 import com.example.resqplug.model.data.UserRole
 
 /**
@@ -58,6 +59,12 @@ interface DashboardContract {
         fun onRoleChanged(role: UserRole)
         fun onNameChanged(name: String)
         fun refreshRfStatus()
+
+        /** Combined link check: USB, dongle driver, or Test Override mode. */
+        fun isHardwareConnected(): Boolean
+
+        /** Latest result of the Activity's USB permission scan. */
+        fun onUsbScanResult(connectedDevice: UsbDevice?)
 
         // session state — the View's public properties read through to these
         val nodeId: String

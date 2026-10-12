@@ -1,6 +1,7 @@
 package com.example.resqplug.presenter
 
 import android.content.Context
+import android.hardware.usb.UsbDevice
 import com.example.resqplug.R
 import com.example.resqplug.model.data.UserRole
 import com.example.resqplug.model.engine.MeshEngine
@@ -173,11 +174,11 @@ class DashboardPresenter(
         view?.applyRfStatus(decideRfStatus(isHardwareConnected()))
     }
 
-    fun isHardwareConnected(): Boolean {
+    override fun isHardwareConnected(): Boolean {
         return isUsbConnected || HardwareBridge.isConnected() || (transportMode == "TEST_OVERRIDE")
     }
 
-    fun onUsbScanResult(connectedDevice: android.hardware.usb.UsbDevice?) {
+    override fun onUsbScanResult(connectedDevice: UsbDevice?) {
         isUsbConnected = (connectedDevice != null)
     }
 

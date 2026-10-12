@@ -67,7 +67,7 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 
 ## Status
 
-**Position: 6 of 8 phases complete · Phase 0 partial (0.2 pending) · 46 of 57 tasks ticked · build green · not device-verified since Stage 0**
+**Position: 6 of 8 phases complete · Phase 0 partial (0.2 pending) · 48 of 57 tasks ticked · build green · not device-verified since Stage 0**
 
 | Phase | Name | State |
 |---|---|---|
@@ -79,14 +79,18 @@ Full reasoning in [`PLAN.md`](PLAN.md).
 | 4 | Extract repositories | 🟡 **code + commit done `6ce7b11` 2026-10-12** — 3 repos · 311 lines · **4.4 milestone met** (`view/` → 0 Firebase imports); only 4.5 (device) remains |
 | 5 | Extract presenters | ✅ **code done 2026-10-12** — 8 presenter files (1,006 lines) · MeshEngine split → PacketParser + SeenCache (MeshEngine 769→**727**); umbrella commit marks phase complete; device debt open |
 | 6 | Thin the views | ✅ **code done 2026-10-12** — MainActivity 307→**185** · DashboardActivity 474→**317** · 5 view helpers extracted; 6.3 + 6.4 greps clean (0 hits); line targets missed (see VERIFICATION) |
-| 7 | Verify + hardware regression | ⬜ not started |
+| 7 | Verify + hardware regression | 🟡 **started 2026-10-12** — 7.1 clean build ✅ · 7.2 version bump to 2.0 ✅ (`82d1dd1`); 7.3–7.9 pending (device) |
 
 Update this table as you go. [`TASKS.md`](TASKS.md) holds the detail,
 [`BASELINE.md`](BASELINE.md) holds the starting point everything is measured against.
 
 ---
 
-## Where the tree stands after Phase 2
+## Where the tree stands after Phase 2 — HISTORICAL SNAPSHOT
+
+> **Archival exhibit.** This is what the tree looked like at the end of
+> Phase 2 (2026-10-11). For current counts see the Position line above and
+> [`MIGRATION_MAP.md`](MIGRATION_MAP.md).
 
 ```
 com.example.resqplug/
@@ -97,7 +101,7 @@ com.example.resqplug/
 │   └── transport/     HardwareBridge.kt              (200 — was ResQPlugHardwareBridge)
 │                      BluetoothTransport.kt          (109 — was BluetoothRadioHelper)
 │                      UsbDeviceHelper.kt · UsbConnectionReceiver.kt
-├── presenter/         (empty — Phase 5)
+├── presenter/         (empty at that time — filled by Phase 5)
 └── view/
     ├── MainActivity.kt · DashboardActivity.kt
     ├── adapters/      ActiveContact · Conversation · Message · SosIncident
@@ -107,7 +111,9 @@ com.example.resqplug/
 
 **`hardware/`, `bluetooth/`, `usb/`, `ui/`, `simulation/` and `activity7/` are all
 gone.** The tree holds exactly the three top-level packages the blueprint wanted
-— and has since Phase 3, three phases early. **23 files · 4,494 lines.**
+— and has since Phase 3, three phases early. **Then: 23 files · 4,494 lines.
+Now: 38 files · 5,268 lines** (adds `presenter/` 8, `model/repository/` 3,
+`view/helpers/` 5, `model/engine/PacketParser` + `SeenCache`).
 
 > **Line counts corrected 2026-10-11.** Earlier figures used
 > `Measure-Object -Line`, which undercounts by a consistent ×1.142. All counts
