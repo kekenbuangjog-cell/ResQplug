@@ -410,12 +410,12 @@ Mostly falls out of Phases 4–5.
 
 # Phase 7 — Verify and prove nothing broke
 
-- [ ] **7.1** Full clean build
-      - `gradlew clean assembleDebug`
-      - **Verify:** succeeds
-- [ ] **7.2** Bump `versionCode` **1 → 2** and `versionName` **"1.0" → "2.0"**
-      - `app/build.gradle.kts:15-16`
-      - **Verify:** the new build is distinguishable from the old one on the phone
+- [x] **7.1** Full clean build — ✅ **2026-10-12**
+      - `gradlew clean assembleDebug` → **BUILD SUCCESSFUL in 1m 28s**
+      - **Verify:** succeeds ✅
+- [x] **7.2** Bump `versionCode` **1 → 2** and `versionName` **"1.0" → "2.0"** — ✅ **2026-10-12**
+      - `app/build.gradle.kts:15-16` updated
+      - **Verify:** rebuilds green ✅ · *distinguishable on phone* **not yet verified (needs device)**
 - [ ] **7.3** Install on the phone
       - **Verify:** app launches, logs in, reaches the dashboard
 - [ ] **7.4** **Hardware regression — the important one**

@@ -163,8 +163,8 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 
 | Task | Claim | Method | Verified | Evidence | Remarks |
 |---|---|---|---|---|---|
-| 7.1 | full clean build | B | ⬜ | last clean build: Stage 0, 2m44s | must re-run at end |
-| 7.2 | `versionCode` 1 → 2, `versionName` "1.0" → "2.0" | G | ❌ | still `versionCode = 1` (`:15`), `"1.0"` (`:16`) | |
+| 7.1 | full clean build | B | ✅ | `BUILD SUCCESSFUL in 1m 28s` 2026-10-12 | |
+| 7.2 | `versionCode` 1 → 2, `versionName` "1.0" → "2.0" | G+D | ⚠️ | G ✅ `build.gradle.kts:15-16` bumped 2026-10-12 · rebuild green | distinguishable on phone **not device-verified** |
 | 7.3 | install on phone | D | ❌ | — | |
 | 7.4 | **hardware regression** | **R** | ❌ | `[RX:RSSI:…\|DATA:[MSG:…]]` never captured at this state | **the important one** |
 | 7.5 | re-run T8 two-node link | R | ❌ | — | if firmware left on `unified_node0.2` |
