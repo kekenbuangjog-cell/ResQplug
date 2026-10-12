@@ -153,11 +153,11 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 
 | Task | Claim | Method | Verified | Evidence | Remarks |
 |---|---|---|---|---|---|
-| 6.1 | `MainActivity` contains only widget refs + lifecycle | C+FS | ❌ | **307 lines** (target ~150) — was 633 at `decc25c`; 5.1 moved logic to MainPresenter | 0 Firebase imports |
-| 6.2 | `DashboardActivity` contains only fragment host | C+FS | ❌ | **607 lines** (target ~200) — was 668 at `decc25c` | 0 Firebase imports; 4 thin `*InFirestore` delegates remain |
-| 6.3 | no Activity/Fragment imports `com.google.firebase.*` | G | ✅ | **0** (was 6 at `decc25c`) — **already passing since 4.4** | re-check if any new file lands in `view/` |
-| 6.4 | no Activity/Fragment calls `Firestore` directly | G | ❌ | bare-word `Firestore` → **18 hits**, all *method names* + 1 comment in `DashboardActivity` — **zero real API calls**; verify line needs tightening to `FirebaseFirestore\|firebase\.firestore` | delegates to remove in 6.1/6.2 |
-| 6.5 | commit Phase 6 | git | ❌ | — | |
+| 6.1 | `MainActivity` contains only widget refs + lifecycle | C+FS | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · 307→**185 lines** · SplashAnimator 111 + TestOverrideDialog 48 extracted | **target ~150 missed by 35** — residual is Contract View methods + onCreate wiring |
+| 6.2 | `DashboardActivity` contains only fragment host | C+FS | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · 474→**317 lines** · BottomNavHelper 83 + NameDialogs 70 + UsbSessionBinder 68 extracted | **target ~200 missed by 117** — residual is fragment-host + public fragment API surface |
+| 6.3 | no Activity/Fragment imports `com.google.firebase.*` | G | ✅ | **0** (was 6 at `decc25c`) — **already passing since 4.4**, re-confirmed 2026-10-12 | re-check if any new file lands in `view/` |
+| 6.4 | no Activity/Fragment calls `Firestore` directly | G | ✅ | tightened to `FirebaseFirestore\|firebase\.firestore` → **0 hits** · bare-word also **0** (was 18 method names, removed with delegates in 5.2) | was ❌ due to loose grep; now genuinely clean |
+| 6.5 | commit Phase 6 | git | ✅ | umbrella docs commit 2026-10-12 | |
 
 ### Phase 7 — verify + hardware regression
 

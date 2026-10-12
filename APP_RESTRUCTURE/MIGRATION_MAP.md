@@ -21,15 +21,16 @@ Use this as the lookup table when you can't find something. Update the
 > | | was | now |
 > |---|---:|---:|
 > | `MeshEngine` | 692 | **727** |
-> | `MainActivity` | 561 | **307** |
-> | `DashboardActivity` | 584 | **474** |
+> | `MainActivity` | 561 | **185** |
+> | `DashboardActivity` | 584 | **317** |
 > | `activity7/` (deleted) | 1,562 | **1,784** |
-> | project total | 3,799 | **5,167** |
+> | project total | 3,799 | **5,268** |
 >
-> Thirty-three files remain. All six legacy packages are gone. The tree holds
+> Thirty-eight files remain. All six legacy packages are gone. The tree holds
 > exactly the three top-level packages the blueprint wanted, and has since
 > Phase 3 — three phases early. Phase 5 added `presenter/` (8 files) and split
-> `MeshEngine` into `PacketParser` + `SeenCache`.
+> `MeshEngine` into `PacketParser` + `SeenCache`. Phase 6 added
+> `view/helpers/` (5 files) and thinned both Activities.
 
 ---
 
@@ -43,11 +44,12 @@ Use this as the lookup table when you can't find something. Update the
 | `model/repository/` | 3 *(new)* | 311 | 4 | ✅ done |
 | `model/transport/` | 4 | 595 | 2 | ✅ done |
 | `presenter/` | 8 *(new)* | 1,006 | 5 | ✅ done |
-| `view/` *(moved 1, thinned 6)* | 2 | 781 | 6 | ✅ moved · 🟡 thinned 5.1–5.2 |
+| `view/` *(moved 1, thinned 6)* | 2 | 502 | 6 | ✅ thinned 6.1–6.2 |
 | `view/fragments/` | 4 | 792 | 1 | ✅ done |
 | `view/adapters/` | 4 | 495 | 1 | ✅ done |
+| `view/helpers/` | 5 *(new)* | 380 | 6 | ✅ done |
 | `view/widgets/` | 1 | 277 | 1 | ✅ done |
-| **Remaining total** | **33** | **5,167** | | |
+| **Remaining total** | **38** | **5,268** | | |
 
 > `model/engine/` moved in **Phase 1.7**, not Phase 5 — see the note on task
 > 1.7 in [`TASKS.md`](TASKS.md). The 5.6 split is unaffected.
@@ -229,22 +231,36 @@ All new. One Contract + one Presenter per screen. **Done 2026-10-12.**
 
 ---
 
-## `view/` (Phase 1 move · Phase 6 thinning) · 2 files
+## `view/` (Phase 1 move · Phase 6 thinning) · 2 files · 502 lines
 
 | Old path | New path | Lines | Target | Status |
 |---|---|---:|---|---|
-| `MainActivity.kt` | `view/MainActivity.kt` | 633 → **307** | ~150 | ✅ moved · 🟡 thinned 5.1 |
-| `DashboardActivity.kt` | `view/DashboardActivity.kt` | 668 → **474** | ~200 | ✅ moved Phase 1.6 · 🟡 thinned 5.2 |
+| `MainActivity.kt` | `view/MainActivity.kt` | 633 → **185** | ~150 | ✅ moved · ✅ thinned 6.1 |
+| `DashboardActivity.kt` | `view/DashboardActivity.kt` | 668 → **317** | ~200 | ✅ moved Phase 1.6 · ✅ thinned 6.2 |
 
-**+1 line each** is `import com.example.resqplug.R`. `R` is generated in the
-namespace package `com.example.resqplug`; both files left it, so both now
-import explicitly. That is the whole delta — logic unchanged.
-
-Both must end with **zero** `import com.google.firebase.*`.
+Both must end with **zero** `import com.google.firebase.*` — **confirmed 0, 2026-10-12**.
 
 > **Note:** 26 references to `ResQPlugHardwareBridge` and 6 fully-qualified
 > inline transport references were rewritten in these files during Phase 2.
 > None changed their line counts except the two `R` imports.
+>
+> **Phase 6 (2026-10-12):** animations/dialogs moved to `view/helpers/`
+> (SplashAnimator, TestOverrideDialog, NameDialogs, BottomNavHelper,
+> UsbSessionBinder). Line targets missed — see VERIFICATION 6.1/6.2.
+
+---
+
+## `view/helpers/` (Phase 6) · 5 new files · 380 lines
+
+All new. Pure view plumbing extracted from the two Activities.
+
+| New path | Extracted from | Lines | Status |
+|---|---|---:|---|
+| `view/helpers/SplashAnimator.kt` | `MainActivity` — stepped search, emoticon blink, starfield, linking, fade | 111 | ✅ |
+| `view/helpers/TestOverrideDialog.kt` | `MainActivity` — T3ST gate dialog | 48 | ✅ |
+| `view/helpers/BottomNavHelper.kt` | `DashboardActivity` — nav binding + colour/selection render | 83 | ✅ |
+| `view/helpers/NameDialogs.kt` | `DashboardActivity` — first-boot + edit callsign dialogs | 70 | ✅ |
+| `view/helpers/UsbSessionBinder.kt` | `DashboardActivity` — USB receiver + HardwareBridge listener wiring | 68 | ✅ |
 
 ---
 

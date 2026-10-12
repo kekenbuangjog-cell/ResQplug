@@ -388,17 +388,23 @@ Now the logic has somewhere to go, because the repositories exist.
 
 Mostly falls out of Phases 4–5.
 
-- [ ] **6.1** `MainActivity` should contain only: widget refs, lifecycle,
-      `registerForActivityResult`, and calls into `MainPresenter`
-      - **Verify:** compiles; under ~150 lines
-- [ ] **6.2** `DashboardActivity` should contain only: fragment host,
-      bottom-nav wiring, and calls into `DashboardPresenter`
-      - **Verify:** compiles; under ~200 lines
-- [ ] **6.3** No Activity or Fragment imports `com.google.firebase.*`
-      - **Verify:** grep returns nothing across `view/`
-- [ ] **6.4** No Activity or Fragment calls `Firestore` directly
-      - **Verify:** grep returns nothing
-- [ ] **6.5** Commit Phase 6
+- [x] **6.1** `MainActivity` should contain only: widget refs, lifecycle,
+      `registerForActivityResult`, and calls into `MainPresenter` — ✅ **2026-10-12**
+      - Extracted `view/helpers/SplashAnimator.kt` (111) + `view/helpers/TestOverrideDialog.kt` (48)
+      - MainActivity 307 → **185 lines** (target ~150; residual is contract View methods + onCreate wiring)
+      - **Verify:** compiles ✅ · under ~150 **missed by 35 lines** ⚠️
+- [x] **6.2** `DashboardActivity` should contain only: fragment host,
+      bottom-nav wiring, and calls into `DashboardPresenter` — ✅ **2026-10-12**
+      - Extracted `view/helpers/BottomNavHelper.kt` (83) + `NameDialogs.kt` (70) + `UsbSessionBinder.kt` (68)
+      - DashboardActivity 474 → **317 lines** (target ~200; residual is fragment-host + public fragment API)
+      - **Verify:** compiles ✅ · under ~200 **missed by 117 lines** ⚠️
+- [x] **6.3** No Activity or Fragment imports `com.google.firebase.*` — ✅ **2026-10-12**
+      - **Verify:** grep returns nothing across `view/` — **0 hits** ✅
+- [x] **6.4** No Activity or Fragment calls `Firestore` directly — ✅ **2026-10-12**
+      - Tightened verify to `FirebaseFirestore|firebase\.firestore` (bare-word grep hits method names)
+      - **Verify:** grep returns nothing — **0 real API hits**, **0 bare-word hits** ✅
+- [x] **6.5** Commit Phase 6 — ✅ **2026-10-12**
+      - Message: `refactor(app): thin MainActivity + DashboardActivity; extract view helpers - Phase 6`
 
 ---
 

@@ -1,27 +1,26 @@
 package com.example.resqplug.view
 import android.os.Bundle
-import android.view.View
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.resqplug.R
 import com.example.resqplug.model.transport.HardwareBridge
+import com.example.resqplug.model.transport.UsbDeviceHelper
 import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.Priority
 import com.example.resqplug.model.engine.MeshEngine
 import com.example.resqplug.model.data.UserRole
 import com.example.resqplug.presenter.DashboardContract
 import com.example.resqplug.presenter.DashboardPresenter
+import com.example.resqplug.view.helpers.BottomNavHelper
+import com.example.resqplug.view.helpers.NameDialogs
+import com.example.resqplug.view.helpers.UsbSessionBinder
 import com.example.resqplug.view.widgets.StarfieldView
 import com.example.resqplug.view.fragments.DashboardFragment
 import com.example.resqplug.view.fragments.MessagesFragment
@@ -38,20 +37,9 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
     private lateinit var tvNodeId: TextView
     private lateinit var tvBatteryPct: TextView
     private lateinit var tvRfStatus: TextView
-
-    // Bottom Nav Views
-    private lateinit var navDashboard: LinearLayout
-    private lateinit var navSos: LinearLayout
-    private lateinit var navMessages: LinearLayout
-    private lateinit var navSettings: LinearLayout
-    private lateinit var tvNavDashboardIcon: TextView
-    private lateinit var tvNavDashboardText: TextView
-    private lateinit var tvNavSosIcon: TextView
-    private lateinit var tvNavSosText: TextView
-    private lateinit var tvNavMessagesIcon: TextView
-    private lateinit var tvNavMessagesText: TextView
-    private lateinit var tvNavSettingsIcon: TextView
-    private lateinit var tvNavSettingsText: TextView
+    private lateinit var bottomNav: BottomNavHelper
+    private lateinit var usbBinder: UsbSessionBinder
+    private lateinit var usbHelper: UsbDeviceHelper
 
     // Public properties read by fragments — delegate to presenter
     val userName: String get() = presenter.userName
@@ -66,34 +54,13 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
     val transportMode: String get() = presenter.transportMode
     val dongleId: String get() = presenter.dongleId
 
-    private lateinit var usbHelper: com.example.resqplug.model.transport.UsbDeviceHelper
-    private var usbReceiver: com.example.resqplug.model.transport.UsbConnectionReceiver? = null
-
     val MeshEngine = MeshEngine {
-        runOnUiThread {
-            onTestOverrideUpdated()
-        }
+        runOnUiThread { onTestOverrideUpdated() }
     }
 
     private lateinit var presenter: DashboardPresenter
 
-    private var activeTab = Tab.DASHBOARD
-
-    enum class Tab {
-        DASHBOARD, SOS_HUB, MESSAGES, SETTINGS
-    }
-
-    private val bridgePacketListener = { packet: String ->
-        if (packet.contains("|LORA:OFFLINE") || packet.contains("[LORA_STATUS:OFFLINE]") ||
-            packet.contains("|LORA:ONLINE_433MHZ") || packet.contains("[LORA_STATUS:ONLINE_433MHZ]")
-        ) {
-            runOnUiThread { presenter.refreshRfStatus() }
-        }
-    }
-
-    private val bridgeConnectionListener = { isConnected: Boolean, _: HardwareBridge.Transport ->
-        runOnUiThread { presenter.onHardwareConnectionChanged(isConnected) }
-    }
+    private var activeTab = BottomNavHelper.Tab.DASHBOARD
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,36 +74,30 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
             insets
         }
 
-        usbHelper = com.example.resqplug.model.transport.UsbDeviceHelper(this)
-
+        usbHelper = UsbDeviceHelper(this)
         presenter = DashboardPresenter(this, MeshEngine)
         presenter.attachView(this)
 
-        // Init Header views
         tvNodeId = findViewById(R.id.tvNodeId)
         tvBatteryPct = findViewById(R.id.tvBatteryPct)
         tvRfStatus = findViewById(R.id.tvRfStatus)
-        val btnExitSession = findViewById<TextView>(R.id.btnExitSession)
+        bottomNav = BottomNavHelper(this)
+        bottomNav.bind(findViewById(android.R.id.content))
 
-        btnExitSession.setOnClickListener {
+        usbBinder = UsbSessionBinder(
+            activity = this,
+            usbHelper = usbHelper,
+            onUsbAttached = { name, serial, vid, pid -> presenter.onUsbAttached(name, serial, vid, pid) },
+            onUsbDetached = { presenter.onUsbDetached() },
+            onRfPacket = { _ -> presenter.refreshRfStatus() },
+            onHardwareConnectionChanged = { connected -> presenter.onHardwareConnectionChanged(connected) }
+        )
+
+        findViewById<TextView>(R.id.btnExitSession).setOnClickListener {
             presenter.onExitSession()
             Toast.makeText(this, "[ ⏻ SESSION CLOSED - OFFLINE ]", Toast.LENGTH_SHORT).show()
             finishAffinity()
         }
-
-        // Init Bottom Nav views
-        navDashboard = findViewById(R.id.nav_dashboard)
-        navSos = findViewById(R.id.nav_sos)
-        navMessages = findViewById(R.id.nav_messages)
-        navSettings = findViewById(R.id.nav_settings)
-        tvNavDashboardIcon = findViewById(R.id.tvNavDashboardIcon)
-        tvNavDashboardText = findViewById(R.id.tvNavDashboardText)
-        tvNavSosIcon = findViewById(R.id.tvNavSosIcon)
-        tvNavSosText = findViewById(R.id.tvNavSosText)
-        tvNavMessagesIcon = findViewById(R.id.tvNavMessagesIcon)
-        tvNavMessagesText = findViewById(R.id.tvNavMessagesText)
-        tvNavSettingsIcon = findViewById(R.id.tvNavSettingsIcon)
-        tvNavSettingsText = findViewById(R.id.tvNavSettingsText)
 
         // Get device telemetry from intent or phone hardware
         val intentNodeId = intent.getStringExtra("NODE_ID") ?: intent.getStringExtra("DEVICE_ID")
@@ -146,45 +107,31 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
             usbHelper.getPhoneNodeId(this)
         }
 
-        val intentHardwareName = intent.getStringExtra("HARDWARE_NAME") ?: "ESP32 Node"
-        val intentDeviceSerial = intent.getStringExtra("DEVICE_SERIAL") ?: ""
-        val intentVendorId = intent.getStringExtra("VENDOR_ID") ?: ""
-        val intentProductId = intent.getStringExtra("PRODUCT_ID") ?: ""
-        val intentTransportMode = intent.getStringExtra("TRANSPORT") ?: "USB"
-        val intentDongleId = intent.getStringExtra("DONGLE_ID") ?: ""
-
         val shortId = resolvedNodeId.takeLast(6).uppercase()
         tvNodeId.text = getString(R.string.dash_node_id, "#$shortId")
         tvBatteryPct.text = getString(R.string.dash_battery_pct, 100)
 
         // Set initial fragment if first load
         if (savedInstanceState == null) {
-            selectTab(Tab.DASHBOARD)
+            selectTab(BottomNavHelper.Tab.DASHBOARD)
         }
 
-        // Bottom Nav Listeners
-        navDashboard.setOnClickListener { selectTab(Tab.DASHBOARD) }
-        navSos.setOnClickListener { selectTab(Tab.SOS_HUB) }
-        navMessages.setOnClickListener { selectTab(Tab.MESSAGES) }
-        navSettings.setOnClickListener { selectTab(Tab.SETTINGS) }
+        bottomNav.setOnTabSelected { tab -> selectTab(tab) }
 
         // Load saved User Role (default to CITIZEN if not set)
-        val savedRoleStr = getSharedPreferences("resqplug_prefs", MODE_PRIVATE)
-            .getString("USER_ROLE", "CITIZEN") ?: "CITIZEN"
+        val prefs = getSharedPreferences("resqplug_prefs", MODE_PRIVATE)
+        val savedRoleStr = prefs.getString("USER_ROLE", "CITIZEN") ?: "CITIZEN"
         val loadedRole = try { UserRole.valueOf(savedRoleStr) } catch (e: Exception) { UserRole.CITIZEN }
-
-        // Load saved Callsign / Name from SharedPreferences (or prompt if first boot)
-        val savedName = getSharedPreferences("resqplug_prefs", MODE_PRIVATE)
-            .getString("USER_NAME", "") ?: ""
+        val savedName = prefs.getString("USER_NAME", "") ?: ""
 
         presenter.onSessionReady(
             nodeId = resolvedNodeId,
-            dongleId = intentDongleId,
-            transportMode = intentTransportMode,
-            hardwareName = intentHardwareName,
-            deviceSerial = intentDeviceSerial,
-            vendorId = intentVendorId,
-            productId = intentProductId,
+            dongleId = intent.getStringExtra("DONGLE_ID") ?: "",
+            transportMode = intent.getStringExtra("TRANSPORT") ?: "USB",
+            hardwareName = intent.getStringExtra("HARDWARE_NAME") ?: "ESP32 Node",
+            deviceSerial = intent.getStringExtra("DEVICE_SERIAL") ?: "",
+            vendorId = intent.getStringExtra("VENDOR_ID") ?: "",
+            productId = intent.getStringExtra("PRODUCT_ID") ?: "",
             userName = savedName,
             userRole = loadedRole
         )
@@ -193,23 +140,15 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
             showNameDialog()
         }
 
-        // Starfield background (8 FPS retro twinkle)
-        val starfieldView = findViewById<StarfieldView>(R.id.dashStarfield)
-        startStarfieldTwinkle(starfieldView)
+        startStarfieldTwinkle(findViewById(R.id.dashStarfield))
     }
 
     override fun onStart() {
         super.onStart()
-
-        // Register USB receiver to handle unplug & replug in real time
-        usbReceiver = com.example.resqplug.model.transport.UsbConnectionReceiver(
-            onDeviceAttached = { device -> onUsbDeviceAttached(device) },
-            onDeviceDetached = { device -> onUsbDeviceDetached(device) }
-        )
-        registerReceiver(usbReceiver, usbReceiver!!.createIntentFilter())
+        usbBinder.register()
 
         // Check if currently connected via USB or inherited from Bridge
-        val connectedDevice = usbHelper.findResQPlugDevice()
+        val connectedDevice = usbBinder.scanExisting()
         presenter.onUsbScanResult(connectedDevice)
         if (connectedDevice != null) {
             presenter.onUsbAttached(
@@ -229,8 +168,6 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
             }
         }
 
-        HardwareBridge.addConnectionStateListener(bridgeConnectionListener)
-        HardwareBridge.addPacketListener(bridgePacketListener)
         presenter.onStart()
     }
 
@@ -246,14 +183,12 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
 
     override fun onStop() {
         super.onStop()
-        usbReceiver?.let { unregisterReceiver(it) }
+        usbBinder.unregister()
         presenter.onStop()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        HardwareBridge.removeConnectionStateListener(bridgeConnectionListener)
-        HardwareBridge.removePacketListener(bridgePacketListener)
         presenter.onDestroy()
         presenter.detachView()
     }
@@ -266,11 +201,11 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
 
     override fun applyRfStatus(status: DashboardContract.RfStatus) {
         tvRfStatus.text = status.text
-        tvRfStatus.setTextColor(ContextCompat.getColor(this, status.colorRes))
+        tvRfStatus.setTextColor(androidx.core.content.ContextCompat.getColor(this, status.colorRes))
     }
 
     override fun updateSosNavBadge(openSosCount: Int) {
-        tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
+        bottomNav.updateSosBadge(openSosCount)
     }
 
     override fun refreshCurrentFragment() {
@@ -284,86 +219,38 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
     }
 
     override fun redirectFromSosToDashboard() {
-        selectTab(Tab.DASHBOARD)
+        selectTab(BottomNavHelper.Tab.DASHBOARD)
     }
 
     // endregion
 
-    private fun onUsbDeviceAttached(device: android.hardware.usb.UsbDevice) {
-        if (!usbHelper.isResQPlugDevice(device)) return
-        runOnUiThread {
-            presenter.onUsbAttached(
-                hardwareName = usbHelper.getHardwareName(device),
-                deviceSerial = usbHelper.getSerialNumber(device),
-                vendorId = usbHelper.getVendorIdHex(device),
-                productId = usbHelper.getProductIdHex(device)
-            )
-        }
-    }
+    fun isHardwareConnected(): Boolean = presenter.isHardwareConnected()
 
-    private fun onUsbDeviceDetached(@Suppress("UNUSED_PARAMETER") device: android.hardware.usb.UsbDevice) {
-        runOnUiThread {
-            presenter.onUsbDetached()
-        }
-    }
-
-    fun isHardwareConnected(): Boolean {
-        return presenter.isHardwareConnected()
-    }
-
-    fun selectTab(tab: Tab) {
+    fun selectTab(tab: BottomNavHelper.Tab) {
         // Restrict SOS Hub tab to verified Responders and Commanders only
-        if (tab == Tab.SOS_HUB && !presenter.canOpenSosTab(presenter.userRole)) {
-            selectTab(Tab.DASHBOARD)
+        if (tab == BottomNavHelper.Tab.SOS_HUB && !presenter.canOpenSosTab(presenter.userRole)) {
+            selectTab(BottomNavHelper.Tab.DASHBOARD)
             return
         }
 
         activeTab = tab
 
         val fragment: Fragment = when (tab) {
-            Tab.DASHBOARD -> DashboardFragment()
-            Tab.SOS_HUB -> SosHubFragment()
-            Tab.MESSAGES -> MessagesFragment()
-            Tab.SETTINGS -> SettingsFragment()
+            BottomNavHelper.Tab.DASHBOARD -> DashboardFragment()
+            BottomNavHelper.Tab.SOS_HUB -> SosHubFragment()
+            BottomNavHelper.Tab.MESSAGES -> MessagesFragment()
+            BottomNavHelper.Tab.SETTINGS -> SettingsFragment()
         }
 
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainerView, fragment)
             .commit()
 
-        updateBottomNavUI(tab)
-    }
-
-    private fun updateBottomNavUI(tab: Tab) {
-        val activeColor = ContextCompat.getColor(this, R.color.accent_green)
-        val inactiveColor = ContextCompat.getColor(this, R.color.text_gray)
-        val alertRed = ContextCompat.getColor(this, R.color.alert_red)
-
-        tvNavDashboardIcon.setTextColor(if (tab == Tab.DASHBOARD) activeColor else inactiveColor)
-        tvNavDashboardText.setTextColor(if (tab == Tab.DASHBOARD) activeColor else inactiveColor)
-        navDashboard.isSelected = (tab == Tab.DASHBOARD)
-
-        // Only show SOS Hub tab to verified Responders & Commanders
-        val isAuthorizedResponder = presenter.canOpenSosTab(presenter.userRole)
-        navSos.visibility = if (isAuthorizedResponder) View.VISIBLE else View.GONE
-
-        val openSosCount = MeshEngine.getOpenSosCount()
-        tvNavSosIcon.setTextColor(if (tab == Tab.SOS_HUB) alertRed else if (openSosCount > 0) alertRed else inactiveColor)
-        tvNavSosText.setTextColor(if (tab == Tab.SOS_HUB) alertRed else inactiveColor)
-        tvNavSosText.text = if (openSosCount > 0) "SOS ($openSosCount)" else "SOS Hub"
-        navSos.isSelected = (tab == Tab.SOS_HUB)
-
-        tvNavMessagesIcon.setTextColor(if (tab == Tab.MESSAGES) activeColor else inactiveColor)
-        tvNavMessagesText.setTextColor(if (tab == Tab.MESSAGES) activeColor else inactiveColor)
-        navMessages.isSelected = (tab == Tab.MESSAGES)
-
-        tvNavSettingsIcon.setTextColor(if (tab == Tab.SETTINGS) activeColor else inactiveColor)
-        tvNavSettingsText.setTextColor(if (tab == Tab.SETTINGS) activeColor else inactiveColor)
-        navSettings.isSelected = (tab == Tab.SETTINGS)
+        bottomNav.render(activeTab, presenter.canOpenSosTab(presenter.userRole), MeshEngine.getOpenSosCount())
     }
 
     fun openDirectChatWithCitizen(citizenName: String) {
-        selectTab(Tab.MESSAGES)
+        selectTab(BottomNavHelper.Tab.MESSAGES)
         supportFragmentManager.executePendingTransactions()
         val frag = supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
         if (frag is MessagesFragment) {
@@ -387,77 +274,33 @@ class DashboardActivity : AppCompatActivity(), DashboardContract.View {
     }
 
     private fun onTestOverrideUpdated() {
-        val openSosCount = MeshEngine.getOpenSosCount()
-        updateSosNavBadge(openSosCount)
+        updateSosNavBadge(MeshEngine.getOpenSosCount())
         refreshCurrentFragment()
     }
 
     private fun showNameDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_name_input, null)
-        val etUserName = dialogView.findViewById<EditText>(R.id.etUserName)
-        val btnOk = dialogView.findViewById<Button>(R.id.btnDialogOk)
-
-        val dialog = android.app.AlertDialog.Builder(this)
-            .setView(dialogView)
-            .setCancelable(false)
-            .create()
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.black)
-
-        btnOk.setOnClickListener {
-            val name = etUserName.text.toString().trim()
-            if (name.isNotEmpty()) {
-                presenter.onNameChanged(name)
-                refreshCurrentFragment()
-                dialog.dismiss()
-            } else {
-                Toast.makeText(this, "Please enter your name / callsign", Toast.LENGTH_SHORT).show()
-            }
+        NameDialogs.showFirstBoot(this) { name ->
+            presenter.onNameChanged(name)
+            refreshCurrentFragment()
         }
-
-        dialog.show()
     }
 
     fun showEditNameDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_name_input, null)
-        val etUserName = dialogView.findViewById<EditText>(R.id.etUserName)
-        val btnOk = dialogView.findViewById<Button>(R.id.btnDialogOk)
-
-        if (userName.isNotEmpty()) {
-            etUserName.setText(userName)
-            etUserName.setSelection(userName.length)
+        NameDialogs.showEdit(this, userName) { name ->
+            presenter.onNameChanged(name)
+            refreshCurrentFragment()
+            Toast.makeText(this, "[ CALLSIGN UPDATED: $name ]", Toast.LENGTH_SHORT).show()
         }
-
-        val dialog = android.app.AlertDialog.Builder(this)
-            .setView(dialogView)
-            .setCancelable(true)
-            .create()
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.black)
-
-        btnOk.setOnClickListener {
-            val name = etUserName.text.toString().trim()
-            if (name.isNotEmpty()) {
-                presenter.onNameChanged(name)
-                refreshCurrentFragment()
-                Toast.makeText(this, "[ CALLSIGN UPDATED: $name ]", Toast.LENGTH_SHORT).show()
-                dialog.dismiss()
-            } else {
-                Toast.makeText(this, "Please enter your name / callsign", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        dialog.show()
     }
 
     fun updateUserRole(role: UserRole) {
         presenter.onRoleChanged(role)
 
         // If downgraded to Citizen while currently on SOS Hub tab, redirect to Dashboard
-        if (role == UserRole.CITIZEN && activeTab == Tab.SOS_HUB) {
-            selectTab(Tab.DASHBOARD)
+        if (role == UserRole.CITIZEN && activeTab == BottomNavHelper.Tab.SOS_HUB) {
+            selectTab(BottomNavHelper.Tab.DASHBOARD)
         } else {
-            updateBottomNavUI(activeTab)
+            bottomNav.render(activeTab, presenter.canOpenSosTab(presenter.userRole), MeshEngine.getOpenSosCount())
         }
 
         refreshCurrentFragment()
