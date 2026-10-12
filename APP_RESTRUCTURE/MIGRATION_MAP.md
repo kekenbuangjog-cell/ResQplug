@@ -24,7 +24,7 @@ Use this as the lookup table when you can't find something. Update the
 > | `MainActivity` | 561 | **185** |
 > | `DashboardActivity` | 584 | **317** |
 > | `activity7/` (deleted) | 1,562 | **1,784** |
-> | project total | 3,799 | **5,268** |
+> | project total | 3,799 | **5,276** |
 >
 > Thirty-eight files remain. All six legacy packages are gone. The tree holds
 > exactly the three top-level packages the blueprint wanted, and has since
@@ -43,13 +43,13 @@ Use this as the lookup table when you can't find something. Update the
 | `model/engine/` | 3 | 844 | 1, 5.6 | ✅ done |
 | `model/repository/` | 3 *(new)* | 311 | 4 | ✅ done |
 | `model/transport/` | 4 | 595 | 2 | ✅ done |
-| `presenter/` | 8 *(new)* | 1,006 | 5 | ✅ done |
+| `presenter/` | 8 *(new)* | 1,014 | 5 | ✅ done |
 | `view/` *(moved 1, thinned 6)* | 2 | 502 | 6 | ✅ thinned 6.1–6.2 |
 | `view/fragments/` | 4 | 792 | 1 | ✅ done |
 | `view/adapters/` | 4 | 495 | 1 | ✅ done |
 | `view/helpers/` | 5 *(new)* | 380 | 6 | ✅ done |
 | `view/widgets/` | 1 | 277 | 1 | ✅ done |
-| **Remaining total** | **38** | **5,268** | | |
+| **Remaining total** | **38** | **5,276** | | |
 
 > `model/engine/` moved in **Phase 1.7**, not Phase 5 — see the note on task
 > 1.7 in [`TASKS.md`](TASKS.md). The 5.6 split is unaffected.
@@ -214,16 +214,18 @@ silently alter stored data.
 
 ---
 
-## `presenter/` (Phase 5) · 8 new files · 1,006 lines
+## `presenter/` (Phase 5) · 8 new files · 1,014 lines
 
 All new. One Contract + one Presenter per screen. **Done 2026-10-12.**
+Re-verify `c130958` added `isHardwareConnected()` + `onUsbScanResult()` to
+`DashboardContract` so the Activity only talks through the interface.
 
 | New path | Responsibilities taken from | Lines | Status |
 |---|---|---:|---|
 | `presenter/MainContract.kt` | — | 67 | ✅ |
 | `presenter/MainPresenter.kt` | `MainActivity` — BT permissions, attach/detach, connection sequence, transport selection | 357 | ✅ |
-| `presenter/DashboardContract.kt` | — | 74 | ✅ |
-| `presenter/DashboardPresenter.kt` | `DashboardActivity` — heartbeat, freshness ticker, role gating, transport status | 253 | ✅ |
+| `presenter/DashboardContract.kt` | — | 81 | ✅ |
+| `presenter/DashboardPresenter.kt` | `DashboardActivity` — heartbeat, freshness ticker, role gating, transport status | 254 | ✅ |
 | `presenter/MessagesContract.kt` | — | 58 | ✅ |
 | `presenter/MessagesPresenter.kt` | `MessagesFragment` + engine — send/route | 127 | ✅ |
 | `presenter/SosContract.kt` | — | 34 | ✅ |
@@ -264,7 +266,7 @@ All new. Pure view plumbing extracted from the two Activities.
 
 ---
 
-## `view/fragments/` (Phase 1) · 4 files · 807 lines
+## `view/fragments/` (Phase 1) · 4 files · 792 lines
 
 | Old path | New path | Lines | Status |
 |---|---|---:|---|

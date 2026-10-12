@@ -142,7 +142,7 @@ Not a numbered phase; inserted here because it sits between 3 and 4.
 | Task | Claim | Method | Verified | Evidence | Remarks |
 |---|---|---|---|---|---|
 | 5.1 | `MainContract` + `MainPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · MainActivity 567→**307** · MainPresenter 357 · MainContract 67 | connect flow over Bluetooth **not device-verified** |
-| 5.2 | `DashboardContract` + `DashboardPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · DashboardActivity 607→**474** · DashboardPresenter 253 · DashboardContract 74 | dashboard updates **not device-verified** |
+| 5.2 | `DashboardContract` + `DashboardPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · DashboardActivity 607→**474** · DashboardPresenter 253 · DashboardContract 74 (both 254/81 after re-verify `c130958`) | dashboard updates **not device-verified** |
 | 5.3 | `MessagesContract` + `MessagesPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · MessagesFragment 348→**298** · MessagesPresenter 127 · MessagesContract 58 | sending **not device-verified** |
 | 5.4 | `SosContract` + `SosPresenter` | C+D | ⚠️ | C ✅ `BUILD SUCCESSFUL` 2026-10-12 · SosPresenter 36 · SosContract 34 · `presenter/` = 8 files | triage **not device-verified** |
 | 5.5 | ~~rename `SimulationEngine` → `MeshEngine`~~ | C | ✅ | **done in Phase 1.7**, ticked 2026-10-11 | struck; no longer a Phase 5 item |

@@ -377,7 +377,7 @@ Now the logic has somewhere to go, because the repositories exist.
       - **Phase 5 code landed incrementally:** `31984e2` (5.1) · `b57e8f2` (5.2) · `23065a2` (5.3) · `3ea2f0d` (5.4) · `635280b` (5.6)
       - 5.7 is the umbrella docs commit marking the phase complete.
       - `presenter/` = 8 files / 1,006 lines · `model/engine/` = 3 files / 844 lines
-      - project total **33 files / 5,167 lines**
+      - project total **33 files / 5,167 lines** (at 5.7; re-verify `c130958` later raised `presenter/` to 1,014 and the project to 38 files / 5,276)
 
 > **5.6 needs its own commit** and its own run of the hardware test. Do not
 > bundle it with 5.1–5.5.
