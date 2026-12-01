@@ -1,0 +1,29 @@
+/* ============================================================
+   theme.css — design tokens (from Android res/values/colors.xml)
+   ============================================================ */
+:root {
+    /* Core palette */
+    --rq-bg-black: #0A0A0A;
+    --rq-bg-navy: #1A1A2E;
+    --rq-bg-navy-2: #252542;
+    --rq-accent: #00FF88;
+    --rq-accent-alt: #2ECC71;
+    --rq-text: #FFFFFF;
+    --rq-muted: #7F8C8D;
+    --rq-border: #333333;
+
+    /* Status / alert palette */
+    --rq-cyan: #00FFFF;
+    --rq-red: #E74C3C;
+    --rq-amber: #F39C12;
+
+    /* Typography */
+    --rq-font-head: 'Press Start 2P', 'Courier New', monospace;
+    --rq-font-body: 'Share Tech Mono', 'Courier New', monospace;
+
+    /* Geometry */
+    --rq-space: 12px;
+    --rq-radius: 0px;
+    --rq-border-w: 2px;
+    --rq-glow: 0 0 12px rgba(0, 255, 136, 0.35);
+}

@@ -1,0 +1,96 @@
+/* ============================================================
+   layout.css — page scaffolding, sections, spacing
+   ============================================================ */
+
+/* ---------- Header ---------- */
+.rq-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--rq-bg-black);
+}
+
+/* ---------- Course bar ---------- */
+.rq-course-bar {
+    background: var(--rq-bg-navy);
+    border-bottom: var(--rq-border-w) solid var(--rq-cyan);
+}
+
+.rq-course-bar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* ---------- Hero ---------- */
+.rq-hero {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    min-height: 78vh;
+    padding: 56px 0 40px;
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0.25) 0%, transparent 65%);
+}
+
+.rq-hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.rq-hero__logo {
+    width: 96px;
+    height: 96px;
+}
+
+.rq-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+/* ---------- Generic section ---------- */
+.rq-section {
+    padding: 56px 0;
+    border-top: var(--rq-border-w) solid var(--rq-border);
+    background: transparent;
+    scroll-margin-top: 112px;
+}
+
+.rq-section__title {
+    text-align: center;
+}
+
+.rq-section__label {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 28px;
+}
+
+.rq-members__grid {
+    margin-top: 8px;
+}
+
+/* ---------- Footer ---------- */
+.rq-footer {
+    border-top: var(--rq-border-w) solid var(--rq-cyan);
+    background: var(--rq-bg-navy);
+    padding: 18px 0;
+    margin-top: 24px;
+}
+
+.rq-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+}

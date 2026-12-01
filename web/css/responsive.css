@@ -1,0 +1,142 @@
+/* ============================================================
+   responsive.css — breakpoint adjustments (mobile + desktop)
+   ============================================================ */
+
+/* ---------- Small phones and up ---------- */
+@media (max-width: 575.98px) {
+    .rq-hero {
+        min-height: auto;
+        padding: 40px 0 28px;
+    }
+
+    .rq-hero__logo {
+        width: 72px;
+        height: 72px;
+    }
+
+    .rq-hero__actions {
+        flex-direction: column;
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .rq-hero__actions .rq-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .rq-section {
+        padding: 40px 0;
+    }
+
+    .rq-member-card__name {
+        font-size: 9px;
+    }
+
+    .rq-feature__title {
+        font-size: 9px;
+    }
+
+    .rq-steps {
+        padding-left: 52px;
+    }
+
+    .rq-steps::before {
+        left: 15px;
+    }
+
+    .rq-step__num {
+        left: -52px;
+        width: 32px;
+        height: 32px;
+        font-size: 9px;
+    }
+
+    .rq-step__title {
+        font-size: 9px;
+    }
+
+    .rq-stack__layer {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .rq-course-bar__inner {
+        gap: 6px;
+    }
+}
+
+/* ---------- Collapsed navbar (mobile/tablet) ---------- */
+@media (max-width: 991.98px) {
+    .rq-navbar .navbar-collapse {
+        margin-top: 10px;
+        padding: 8px;
+        background: var(--rq-bg-navy);
+        border: var(--rq-border-w) solid var(--rq-border);
+    }
+
+    .rq-nav {
+        margin-top: 0;
+    }
+
+    .rq-nav .nav-link {
+        padding: 10px 12px;
+    }
+}
+
+/* ---------- Compact nav with 9 links ---------- */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .rq-nav {
+        gap: 2px;
+    }
+
+    .rq-nav .nav-link {
+        padding: 8px;
+    }
+}
+
+/* ---------- Roadmap: vertical on tablet and mobile ---------- */
+@media (max-width: 991.98px) {
+    .rq-roadmap {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding-left: 30px;
+    }
+
+    .rq-roadmap::before {
+        top: 8px;
+        bottom: 8px;
+        left: 11px;
+        right: auto;
+        width: 2px;
+        height: auto;
+    }
+
+    .rq-roadmap__item {
+        position: relative;
+    }
+
+    .rq-roadmap__node {
+        position: absolute;
+        left: -30px;
+        top: 6px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .rq-roadmap__card {
+        margin-top: 0;
+    }
+}
+
+/* ---------- Large desktop ---------- */
+@media (min-width: 1200px) {
+    .rq-hero {
+        min-height: 82vh;
+    }
+
+    .rq-member-card__avatar {
+        width: 128px;
+        height: 128px;
+    }
+}

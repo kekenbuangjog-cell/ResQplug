@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQPlug - Concept Video</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/phaser.min.js"></script>
+</head>
+<body>
+    <!-- ========================================================
+         START OVERLAY — ensures AudioContext starts inside a
+         genuine user gesture, fixing the browser autoplay policy.
+    ======================================================== -->
+    <div id="start-overlay">
+        <div id="start-box">
+            <div id="start-logo">ResQPlug</div>
+            <div id="start-tagline">Stay Connected When It Matters Most</div>
+            <div id="start-sub">University of Cebu Banilad &nbsp;·&nbsp; Capstone 2026–2027</div>
+            <button id="btn-start">&#9654;&nbsp; Click to Start</button>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+        <div id="scene-label">Scene 1 of 11</div>
+    </div>
+    <div id="game-container"></div>
+    <div id="controls">
+        <select id="scene-select" title="Jump to Scene Chapter">
+            <option value="Scene1PeacefulMorning">Ch 1: Peaceful Morning</option>
+            <option value="Scene2TyphoonApproaches">Ch 2: Typhoon Approaching</option>
+            <option value="Scene3CommBlackout">Ch 3: Communication Blackout</option>
+            <option value="Scene4ResQPlugIntro">Ch 4: ResQPlug Intro</option>
+            <option value="Scene4_5BeforeAfter">Ch 4.5: Before vs After</option>
+            <option value="Scene5MeshNetwork">Ch 5: Mesh Network</option>
+            <option value="Scene6PriorityMessaging">Ch 6: Priority Queue</option>
+            <option value="Scene7RescueCoord">Ch 7: Rescue Operations</option>
+            <option value="Scene7_5TechnicalDiagram">Ch 7.5: Architecture & Bus</option>
+            <option value="Scene8Resolution">Ch 8: Resolution & Hope</option>
+            <option value="Scene9Credits">Ch 9: Credits & Summary</option>
+        </select>
+        <button id="btn-prev" title="Previous Scene (Left Arrow)">&#9664; Prev</button>
+        <button id="btn-replay" title="Replay Video">&#x21BA; Replay</button>
+        <button id="btn-pause" title="Play/Pause (Space)">&#9646;&#9646; Pause</button>
+        <button id="btn-next" title="Next Scene (Right Arrow)">Next &#9654;</button>
+        <button id="btn-mute" title="Toggle Mute (Key M)">🔊 Mute</button>
+        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.85" title="Master Volume">
+        <button id="btn-fullscreen" title="Fullscreen Presentation (Key F)">⛶ Full</button>
+        <button id="btn-loop" title="Toggle Kiosk Auto-Replay">🔁 Loop: ON</button>
+    </div>
+
+    <script src="js/sound.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

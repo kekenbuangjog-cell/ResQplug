@@ -15,3 +15,8 @@
 local.properties
 
 dist/
+
+# AWS credentials & private keys - NEVER COMMIT
+aws/
+*.pem
+web/freism-key.txt
