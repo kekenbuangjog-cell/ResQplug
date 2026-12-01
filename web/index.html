@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ResQPlug — USB-OTG LoRa Mesh for Off-Grid Disaster Response. FREISM Final Project landing page.">
+    <title>ResQPlug — FREISM Final Project</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap (vendored locally) -->
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+
+    <!-- Custom layers -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <!-- Skip link for accessibility -->
+    <a class="rq-skip-link" href="#members">Skip to group members</a>
+
+    <!-- Starfield background -->
+    <canvas id="rq-starfield" class="rq-starfield" aria-hidden="true"></canvas>
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="rq-header">
+        <nav class="navbar navbar-expand-lg rq-navbar" aria-label="Primary navigation">
+            <div class="container">
+                <a class="navbar-brand rq-brand" href="#top">
+                    <span class="rq-brand__mark">RQ</span>
+                    <span class="rq-brand__text">RESQPLUG</span>
+                </a>
+                <button class="navbar-toggler rq-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#rqNav"
+                        aria-controls="rqNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="rq-toggler__bar"></span>
+                    <span class="rq-toggler__bar"></span>
+                    <span class="rq-toggler__bar"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="rqNav">
+                    <ul class="navbar-nav ms-auto rq-nav">
+                        <li class="nav-item"><a class="nav-link" href="#members">MEMBERS</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#project">ABOUT</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#features">FEATURES</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#how">HOW IT WORKS</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#screens">SCREENS</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#stack">STACK</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#usecases">USE CASES</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#status">STATUS</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="concept-video/index.html" target="_blank" rel="noopener">CONCEPT VIDEO</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Course bar -->
+        <div class="rq-course-bar">
+            <div class="container rq-course-bar__inner">
+                <span class="rq-course-bar__course">82235 - FREE ELECTIVE 4</span>
+                <span class="rq-course-bar__sep" aria-hidden="true">//</span>
+                <span class="rq-course-bar__section">FREISM - 4B</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- ===================== HERO ===================== -->
+        <section class="rq-hero" aria-labelledby="rqHeroTitle">
+            <div class="container rq-hero__inner">
+                <img class="rq-hero__logo" src="assets/images/logo-resqplug.svg"
+                     alt="ResQPlug pixel logo" width="96" height="96">
+                <h1 class="rq-hero__title" id="rqHeroTitle">RESQPLUG</h1>
+                <p class="rq-hero__tagline">
+                    <span id="rqTyping" data-rq-typing="Stay Connected When It Matters Most"></span><span class="rq-cursor" aria-hidden="true">_</span>
+                </p>
+                <p class="rq-pill" role="status">[ MESH READY ]</p>
+                <div class="rq-hero__actions">
+                    <a href="#members" class="rq-btn">[ MEET THE TEAM ]</a>
+                    <a href="concept-video/index.html" target="_blank" rel="noopener" class="rq-btn rq-btn--cyan">[ &#9654; WATCH CONCEPT VIDEO ]</a>
+                </div>
+                <p class="rq-hero__sub">USB-OTG LoRa Mesh for Off-Grid Disaster Response</p>
+            </div>
+        </section>
+
+        <!-- ===================== GROUP MEMBERS ===================== -->
+        <section class="rq-section rq-members" id="members" aria-labelledby="rqMembersTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqMembersTitle">GROUP MEMBERS</h2>
+                <p class="rq-section__label">FREISM - 4B · TEAM ROSTER</p>
+
+                <div class="row g-3 rq-members__grid">
+                    <!-- Member 1 -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <article class="rq-member-card" data-rq-reveal>
+                            <div class="rq-member-card__avatar">
+                                <img class="rq-member-card__img"
+                                     src="assets/images/members/member-rhyze-osorno.jpg"
+                                     alt="Portrait placeholder for Rhyze Osorno" width="120" height="120">
+                                <span class="rq-member-card__dot" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="rq-member-card__name">RHYZE OSORNO</h3>
+                            <p class="rq-member-card__role">PROJECT MANAGER</p>
+                            <span class="rq-chip rq-chip--pm">PM</span>
+                        </article>
+                    </div>
+
+                    <!-- Member 2 -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <article class="rq-member-card" data-rq-reveal>
+                            <div class="rq-member-card__avatar">
+                                <img class="rq-member-card__img"
+                                     src="assets/images/members/member-kein-buangjog.jpg"
+                                     alt="Portrait placeholder for Kein Ivan F. Buangjog" width="120" height="120">
+                                <span class="rq-member-card__dot" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="rq-member-card__name">KEIN IVAN F. BUANGJOG</h3>
+                            <p class="rq-member-card__role">SYSTEM ANALYST / HARDWARE / UI DESIGNER</p>
+                            <span class="rq-chip rq-chip--sys">SYS</span>
+                        </article>
+                    </div>
+
+                    <!-- Member 3 -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <article class="rq-member-card" data-rq-reveal>
+                            <div class="rq-member-card__avatar">
+                                <img class="rq-member-card__img"
+                                     src="assets/images/members/member-jaser-vargas.jpg"
+                                     alt="Portrait placeholder for Jaser Vargas" width="120" height="120">
+                                <span class="rq-member-card__dot" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="rq-member-card__name">JASER VARGAS</h3>
+                            <p class="rq-member-card__role">SOFTWARE ENGINEER</p>
+                            <span class="rq-chip rq-chip--swe">SWE</span>
+                        </article>
+                    </div>
+
+                    <!-- Member 4 -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <article class="rq-member-card" data-rq-reveal>
+                            <div class="rq-member-card__avatar">
+                                <img class="rq-member-card__img"
+                                     src="assets/images/members/member-jay-tagotongan.jpg"
+                                     alt="Portrait placeholder for Jay B. Tagotongan" width="120" height="120">
+                                <span class="rq-member-card__dot" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="rq-member-card__name">JAY B. TAGOTONGAN</h3>
+                            <p class="rq-member-card__role">SOFTWARE TESTER / TECHNICAL WRITER</p>
+                            <span class="rq-chip rq-chip--qa">QA</span>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== PROJECT SNAPSHOT ===================== -->
+        <section class="rq-section rq-project" id="project" aria-labelledby="rqProjectTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqProjectTitle">ABOUT THE PROJECT</h2>
+                <p class="rq-section__label">CAPSTONE 2026–2027</p>
+
+                <div class="row g-3">
+                    <div class="col-12 col-lg-8">
+                        <div class="rq-panel" data-rq-reveal>
+                            <p class="rq-panel__heading">THE PROBLEM</p>
+                            <p class="rq-panel__text">
+                                When disasters strike, cellular towers and power grids fail — exactly when
+                                communities need to communicate most. Responders and residents lose the
+                                ability to coordinate rescues, share medical needs, and request supplies.
+                            </p>
+                            <p class="rq-panel__heading">OUR SOLUTION</p>
+                            <p class="rq-panel__text">
+                                ResQPlug turns ordinary Android phones into long-range LoRa mesh transceivers
+                                through a compact USB-OTG dongle. Messages hop device-to-device without
+                                cellular data or internet, and priority queuing keeps SOS and medical alerts
+                                at the front of the line.
+                            </p>
+                            <ul class="rq-tags" aria-label="Technologies used">
+                                <li class="rq-tag">ANDROID</li>
+                                <li class="rq-tag">KOTLIN</li>
+                                <li class="rq-tag">ESP32</li>
+                                <li class="rq-tag">LORA SX1278</li>
+                                <li class="rq-tag">MESH ROUTING</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <div class="rq-panel rq-panel--center" data-rq-reveal>
+                            <p class="rq-panel__heading">SOURCE</p>
+                            <a class="rq-btn rq-btn--block"
+                               href="https://github.com/kekenbuangjog-cell/ResQplug"
+                               target="_blank" rel="noopener">[ GITHUB REPO ]</a>
+                            <a class="rq-btn rq-btn--block rq-btn--cyan"
+                               href="concept-video/index.html" target="_blank" rel="noopener">[ CONCEPT VIDEO ]</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== KEY FEATURES ===================== -->
+        <section class="rq-section rq-features" id="features" aria-labelledby="rqFeaturesTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqFeaturesTitle">KEY FEATURES</h2>
+                <p class="rq-section__label">FIELD-CRITICAL CAPABILITIES</p>
+
+                <div class="row g-3 rq-features__grid">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="rq-feature" data-rq-reveal>
+                            <span class="rq-feature__index">01</span>
+                            <h3 class="rq-feature__title">OFF-GRID MESH NETWORK</h3>
+                            <p class="rq-feature__text">
+                                Phones relay messages device to device over LoRa. No cellular
+                                towers, no internet, no monthly fees.
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="rq-feature" data-rq-reveal>
+                            <span class="rq-feature__index">02</span>
+                            <h3 class="rq-feature__title">PRIORITY QUEUE</h3>
+                            <p class="rq-feature__text">
+                                SOS and evacuation traffic jump ahead of routine status
+                                updates, so critical calls never wait in line.
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="rq-feature" data-rq-reveal>
+                            <span class="rq-feature__index">03</span>
+                            <h3 class="rq-feature__title">ONE-TAP SOS + TRIAGE</h3>
+                            <p class="rq-feature__text">
+                                Citizens raise a distress signal in one tap. Responders move
+                                each case through OPEN, DISPATCHED, and RESOLVED.
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="rq-feature" data-rq-reveal>
+                            <span class="rq-feature__index">04</span>
+                            <h3 class="rq-feature__title">LIVE NODE ROSTER</h3>
+                            <p class="rq-feature__text">
+                                Beacons auto-discover nearby phones and show hop count,
+                                signal strength, and role at a glance.
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="rq-feature" data-rq-reveal>
+                            <span class="rq-feature__index">05</span>
+                            <h3 class="rq-feature__title">COMMAND BROADCASTS</h3>
+                            <p class="rq-feature__text">
+                                Barangay commanders push official bulletins, evacuation
+                                orders, and emergency-only silence overrides.
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <article class="rq-feature" data-rq-reveal>
+                            <span class="rq-feature__index">06</span>
+                            <h3 class="rq-feature__title">PLUG-AND-PLAY USB-C</h3>
+                            <p class="rq-feature__text">
+                                A pocket-sized dongle draws power from the phone itself and
+                                starts talking as soon as it is plugged in.
+                            </p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== HOW IT WORKS ===================== -->
+        <section class="rq-section rq-how" id="how" aria-labelledby="rqHowTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqHowTitle">HOW IT WORKS</h2>
+                <p class="rq-section__label">FROM TAP TO RESCUE</p>
+
+                <div class="rq-how__roles" aria-label="User roles">
+                    <span class="rq-tag">CITIZEN</span>
+                    <span class="rq-tag">FIRST RESPONDER</span>
+                    <span class="rq-tag">COMMANDER</span>
+                </div>
+
+                <ol class="rq-steps">
+                    <li class="rq-step" data-rq-reveal>
+                        <span class="rq-step__num" aria-hidden="true">01</span>
+                        <h3 class="rq-step__title">COMPOSE &amp; CLASSIFY</h3>
+                        <p class="rq-step__text">
+                            A citizen taps SOS in one press or types a message and cycles
+                            STATUS, EVAC, and SOS. Commanders unlock BULLETIN traffic.
+                        </p>
+                    </li>
+
+                    <li class="rq-step" data-rq-reveal>
+                        <span class="rq-step__num" aria-hidden="true">02</span>
+                        <h3 class="rq-step__title">CROSS THE USB BRIDGE</h3>
+                        <p class="rq-step__text">
+                            Android UsbManager streams the packet at 115200 baud over
+                            USB-OTG to the auto-detected dongle.
+                        </p>
+                    </li>
+
+                    <li class="rq-step" data-rq-reveal>
+                        <span class="rq-step__num" aria-hidden="true">03</span>
+                        <h3 class="rq-step__title">TRANSMIT ON 433 MHZ</h3>
+                        <p class="rq-step__text">
+                            The ESP32-S3 drives the SX1278 (Ra-02) over SPI at
+                            433.05–434.79 MHz, 125 kHz bandwidth, spreading factor 7.
+                        </p>
+                    </li>
+
+                    <li class="rq-step" data-rq-reveal>
+                        <span class="rq-step__num" aria-hidden="true">04</span>
+                        <h3 class="rq-step__title">RELAY ACROSS THE MESH</h3>
+                        <p class="rq-step__text">
+                            Neighbouring phones store and forward across hops. A 32-entry
+                            SeenCache drops duplicates, and the four-tier priority queue
+                            keeps SOS and EVAC ahead of routine traffic.
+                        </p>
+                    </li>
+
+                    <li class="rq-step" data-rq-reveal>
+                        <span class="rq-step__num" aria-hidden="true">05</span>
+                        <h3 class="rq-step__title">ARRIVE, TRIAGE, COMMAND</h3>
+                        <p class="rq-step__text">
+                            SOS packets become tickets that move OPEN &rarr; DISPATCHED
+                            &rarr; RESOLVED. Responders dispatch aid; commanders push
+                            bulletins, evacuation orders, and mesh silence.
+                        </p>
+                    </li>
+                </ol>
+
+                <div class="rq-how__packets" aria-label="Packet types">
+                    <span class="rq-tag">BCN · BEACON</span>
+                    <span class="rq-tag">MSG · MESSAGE</span>
+                    <span class="rq-tag">SOS · DISTRESS</span>
+                </div>
+
+                <p class="rq-how__note">
+                    Packets relay device to device over 433 MHz LoRa. When internet
+                    returns, Firestore opportunistically syncs nodes, messages, and
+                    incident tickets.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================== APP SCREENS ===================== -->
+        <section class="rq-section rq-screens" id="screens" aria-labelledby="rqScreensTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqScreensTitle">APP SCREENS</h2>
+                <p class="rq-section__label">INSIDE THE PROTOTYPE</p>
+
+                <div class="row g-3 rq-screens__grid">
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <figure class="rq-screen" data-rq-reveal>
+                            <div class="rq-screen__bar">
+                                <h3 class="rq-screen__name">DASHBOARD</h3>
+                                <span class="rq-screen__role">CITIZEN</span>
+                            </div>
+                            <div class="rq-screen__frame">
+                                <img class="rq-screen__img"
+                                     src="assets/images/screens/screen-dashboard.png"
+                                     alt="ResQPlug Dashboard with one-tap SOS button, official bulletin, and mesh health summary"
+                                     width="562" height="1000" loading="lazy">
+                            </div>
+                            <figcaption class="rq-screen__caption">
+                                One-tap SOS, the latest official bulletin, and live mesh
+                                health at a glance.
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <figure class="rq-screen" data-rq-reveal>
+                            <div class="rq-screen__bar">
+                                <h3 class="rq-screen__name">MESSAGES</h3>
+                                <span class="rq-screen__role">CITIZEN</span>
+                            </div>
+                            <div class="rq-screen__frame">
+                                <img class="rq-screen__img"
+                                     src="assets/images/screens/screen-messages.png"
+                                     alt="ResQPlug Messages screen showing nearby nodes and conversations tagged STATUS, EVAC, and SOS"
+                                     width="562" height="1000" loading="lazy">
+                            </div>
+                            <figcaption class="rq-screen__caption">
+                                Public broadcast and direct conversations, each tagged
+                                STATUS, EVAC, or SOS.
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <figure class="rq-screen" data-rq-reveal>
+                            <div class="rq-screen__bar">
+                                <h3 class="rq-screen__name">SOS TRIAGE HUB</h3>
+                                <span class="rq-screen__role">RESPONDER</span>
+                            </div>
+                            <div class="rq-screen__frame">
+                                <img class="rq-screen__img"
+                                     src="assets/images/screens/screen-sos-hub.png"
+                                     alt="ResQPlug SOS Distress Triage Hub listing open incidents with hops, status, and dispatch actions"
+                                     width="562" height="1000" loading="lazy">
+                            </div>
+                            <figcaption class="rq-screen__caption">
+                                Responders see every open incident with hops, status, and
+                                dispatch actions.
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <figure class="rq-screen" data-rq-reveal>
+                            <div class="rq-screen__bar">
+                                <h3 class="rq-screen__name">DIRECT CHAT</h3>
+                                <span class="rq-screen__role">RESPONDER</span>
+                            </div>
+                            <div class="rq-screen__frame">
+                                <img class="rq-screen__img"
+                                     src="assets/images/screens/screen-chat.png"
+                                     alt="ResQPlug direct chat between a responder and a distressed citizen with priority tags"
+                                     width="562" height="1000" loading="lazy">
+                            </div>
+                            <figcaption class="rq-screen__caption">
+                                Reply to a distressed citizen without leaving the LoRa
+                                mesh.
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <figure class="rq-screen" data-rq-reveal>
+                            <div class="rq-screen__bar">
+                                <h3 class="rq-screen__name">SETTINGS</h3>
+                                <span class="rq-screen__role">ALL ROLES</span>
+                            </div>
+                            <div class="rq-screen__frame">
+                                <img class="rq-screen__img"
+                                     src="assets/images/screens/screen-settings.png"
+                                     alt="ResQPlug Settings screen with callsign, role clearance, LoRa RF parameters, and USB-OTG status"
+                                     width="562" height="1000" loading="lazy">
+                            </div>
+                            <figcaption class="rq-screen__caption">
+                                Identity, role clearance, RF diagnostics, and USB-OTG link
+                                status in one place.
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <figure class="rq-screen" data-rq-reveal>
+                            <div class="rq-screen__bar">
+                                <h3 class="rq-screen__name">COMMAND PANEL</h3>
+                                <span class="rq-screen__role">COMMANDER</span>
+                            </div>
+                            <div class="rq-screen__frame">
+                                <img class="rq-screen__img"
+                                     src="assets/images/screens/screen-commander.png"
+                                     alt="ResQPlug Commander dashboard with mesh silence, mandatory evacuation, and official bulletin controls"
+                                     width="521" height="1000" loading="lazy">
+                            </div>
+                            <figcaption class="rq-screen__caption">
+                                Mesh silence, mandatory evacuation orders, and official
+                                bulletins from one panel.
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <p class="rq-screens__note">
+                    Rendered from the ResQPlug Android prototype. UI shown with test data.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================== TECH STACK ===================== -->
+        <section class="rq-section rq-stack-section" id="stack" aria-labelledby="rqStackTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqStackTitle">TECH STACK</h2>
+                <p class="rq-section__label">BUILT FROM PHONE TO ANTENNA</p>
+
+                <div class="rq-stack">
+                    <article class="rq-stack__layer" data-rq-reveal>
+                        <div class="rq-stack__head">
+                            <span class="rq-stack__code">L4</span>
+                            <h3 class="rq-stack__name">APPLICATION</h3>
+                        </div>
+                        <div class="rq-stack__body">
+                            <p class="rq-stack__text">
+                                Native Android app in Kotlin, targeting Android 8.0 (API 26)
+                                and above. Room keeps callsigns, message logs, and SOS tickets
+                                on the device.
+                            </p>
+                            <ul class="rq-tags" aria-label="Application technologies">
+                                <li class="rq-tag">KOTLIN</li>
+                                <li class="rq-tag">ANDROID STUDIO</li>
+                                <li class="rq-tag">ANDROID SDK 26&ndash;34</li>
+                                <li class="rq-tag">XML / JETPACK</li>
+                                <li class="rq-tag">SQLITE + ROOM</li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="rq-stack__layer" data-rq-reveal>
+                        <div class="rq-stack__head">
+                            <span class="rq-stack__code">L3</span>
+                            <h3 class="rq-stack__name">USB BRIDGE</h3>
+                        </div>
+                        <div class="rq-stack__body">
+                            <p class="rq-stack__text">
+                                UsbManager opens a full-duplex CDC-ACM link at 115200 baud
+                                over USB-C. Dual 5.1 k&Omega; CC pulldowns negotiate 5V, and an
+                                AMS1117-3.3 feeds the radio.
+                            </p>
+                            <ul class="rq-tags" aria-label="USB bridge technologies">
+                                <li class="rq-tag">USB-C OTG</li>
+                                <li class="rq-tag">USBMANAGER</li>
+                                <li class="rq-tag">CDC-ACM</li>
+                                <li class="rq-tag">115200 BAUD</li>
+                                <li class="rq-tag">DUAL 5.1 k&Omega; CC</li>
+                                <li class="rq-tag">AMS1117-3.3</li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="rq-stack__layer" data-rq-reveal>
+                        <div class="rq-stack__head">
+                            <span class="rq-stack__code">L2</span>
+                            <h3 class="rq-stack__name">FIRMWARE</h3>
+                        </div>
+                        <div class="rq-stack__body">
+                            <p class="rq-stack__text">
+                                C++17 firmware drives the transceiver over SPI, schedules a
+                                four-tier Head-of-Line queue, and suppresses duplicates with a
+                                32-entry SeenCache.
+                            </p>
+                            <ul class="rq-tags" aria-label="Firmware technologies">
+                                <li class="rq-tag">ESP32-S3 SUPERMINI</li>
+                                <li class="rq-tag">C++17</li>
+                                <li class="rq-tag">ARDUINO / ESP-IDF</li>
+                                <li class="rq-tag">RADIOLIB</li>
+                                <li class="rq-tag">32-ENTRY SEENCACHE</li>
+                                <li class="rq-tag">4-TIER QUEUE</li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="rq-stack__layer" data-rq-reveal>
+                        <div class="rq-stack__head">
+                            <span class="rq-stack__code">L1</span>
+                            <h3 class="rq-stack__name">RADIO</h3>
+                        </div>
+                        <div class="rq-stack__body">
+                            <p class="rq-stack__text">
+                                LoRa chirp spread spectrum on 433.05&ndash;434.79 MHz
+                                (NTC MC No. 03-05-2007), 125 kHz bandwidth, SF7, coding rate
+                                4/5, through a tuned antenna.
+                            </p>
+                            <ul class="rq-tags" aria-label="Radio technologies">
+                                <li class="rq-tag">SX1278 (RA-02)</li>
+                                <li class="rq-tag">433 MHZ ISM</li>
+                                <li class="rq-tag">125 KHZ BW</li>
+                                <li class="rq-tag">SF7</li>
+                                <li class="rq-tag">CR 4/5</li>
+                                <li class="rq-tag">IPEX ANTENNA</li>
+                            </ul>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="row g-3 rq-stack__support">
+                    <div class="col-12 col-md-6">
+                        <div class="rq-panel" data-rq-reveal>
+                            <p class="rq-panel__heading">DATA &amp; SYNC</p>
+                            <ul class="rq-tags" aria-label="Data and sync technologies">
+                                <li class="rq-tag">SQLITE / ROOM</li>
+                                <li class="rq-tag">SHAREDPREFERENCES</li>
+                                <li class="rq-tag">FIRESTORE</li>
+                            </ul>
+                            <p class="rq-stack__text rq-stack__text--panel">
+                                Offline-first: SQLite/Room is the source of truth. Firestore
+                                only syncs nodes, messages, and incidents when a node finds
+                                connectivity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="rq-panel" data-rq-reveal>
+                            <p class="rq-panel__heading">TOOLING</p>
+                            <ul class="rq-tags" aria-label="Development tools">
+                                <li class="rq-tag">GIT &amp; GITHUB</li>
+                                <li class="rq-tag">ANDROID STUDIO</li>
+                                <li class="rq-tag">ARDUINO IDE</li>
+                                <li class="rq-tag">RADIOLIB</li>
+                                <li class="rq-tag">DRAW.IO</li>
+                            </ul>
+                            <p class="rq-stack__text rq-stack__text--panel">
+                                Source and firmware live in Git/GitHub; Android Studio,
+                                Arduino IDE, RadioLib, and Draw.io cover build, flash, and
+                                diagrams.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="rq-stack__foot">
+                    Mesh transit uses 433 MHz LoRa only; Wi-Fi and Bluetooth are not used
+                    for the link.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================== USE CASES ===================== -->
+        <section class="rq-section rq-usecases" id="usecases" aria-labelledby="rqUseCasesTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqUseCasesTitle">USE CASES</h2>
+                <p class="rq-section__label">ONE APP, THREE ROLES</p>
+
+                <div class="row g-3 rq-usecases__grid">
+                    <div class="col-12 col-lg-4">
+                        <article class="rq-usecase" data-rq-reveal>
+                            <div class="rq-usecase__head">
+                                <span class="rq-usecase__role">CITIZEN</span>
+                                <span class="rq-usecase__count">10</span>
+                            </div>
+                            <p class="rq-usecase__text">
+                                The default role. Raise a distress signal, message
+                                neighbors, and check this device&rsquo;s identity.
+                            </p>
+                            <ul class="rq-tags" aria-label="Citizen use cases">
+                                <li class="rq-tag">CONNECT LORA DONGLE</li>
+                                <li class="rq-tag">SET USER NAME</li>
+                                <li class="rq-tag">VIEW DASHBOARD</li>
+                                <li class="rq-tag">BROADCAST SOS ALERT</li>
+                                <li class="rq-tag">SEND MESH MESSAGE</li>
+                                <li class="rq-tag">VIEW CONVERSATIONS</li>
+                                <li class="rq-tag">EDIT NAME</li>
+                                <li class="rq-tag">VIEW DEVICE IDENTITY</li>
+                                <li class="rq-tag">ENTER ACCESS CODE</li>
+                                <li class="rq-tag">EXIT SESSION</li>
+                            </ul>
+                            <p class="rq-usecase__foot">Default role</p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-lg-4">
+                        <article class="rq-usecase" data-rq-reveal>
+                            <div class="rq-usecase__head">
+                                <span class="rq-usecase__role">FIRST RESPONDER</span>
+                                <span class="rq-usecase__count">15</span>
+                            </div>
+                            <p class="rq-usecase__text">
+                                Citizen actions, with access-code entry replaced by
+                                clearance verification, plus field triage:
+                            </p>
+                            <ul class="rq-tags" aria-label="First Responder use cases">
+                                <li class="rq-tag">VERIFY CLEARANCE CODE</li>
+                                <li class="rq-tag">VIEW SOS INCIDENT LIST</li>
+                                <li class="rq-tag">DISPATCH AID</li>
+                                <li class="rq-tag">MARK RESOLVED</li>
+                                <li class="rq-tag">CHAT WITH CITIZEN</li>
+                                <li class="rq-tag">RESET ROLE</li>
+                            </ul>
+                            <p class="rq-usecase__foot">Unlocked by clearance</p>
+                        </article>
+                    </div>
+
+                    <div class="col-12 col-lg-4">
+                        <article class="rq-usecase" data-rq-reveal>
+                            <div class="rq-usecase__head">
+                                <span class="rq-usecase__role">COMMANDER</span>
+                                <span class="rq-usecase__count">18</span>
+                            </div>
+                            <p class="rq-usecase__text">
+                                Responder actions plus command and control:
+                            </p>
+                            <ul class="rq-tags" aria-label="Commander use cases">
+                                <li class="rq-tag">COMPOSE OFFICIAL BULLETIN</li>
+                                <li class="rq-tag">BROADCAST EVACUATION ORDER</li>
+                                <li class="rq-tag">TOGGLE MESH SILENCE</li>
+                            </ul>
+                            <p class="rq-usecase__foot">Command authority</p>
+                        </article>
+                    </div>
+                </div>
+
+                <p class="rq-usecases__note">
+                    Roles unlock in the field. The clearance code issued by the disaster
+                    office upgrades a citizen to First Responder, and a commander code
+                    upgrades a responder to Commander. Reset Role returns any device to
+                    Citizen.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================== PROJECT STATUS ===================== -->
+        <section class="rq-section rq-status" id="status" aria-labelledby="rqStatusTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqStatusTitle">PROJECT STATUS</h2>
+                <p class="rq-section__label">WHERE THE BUILD STANDS</p>
+
+                <div class="rq-status__pills" data-rq-reveal>
+                    <span class="rq-status__pill">PROTOTYPE v2.0</span>
+                    <span class="rq-status__pill">CHAPTERS 1&ndash;2 APPROVED</span>
+                    <span class="rq-status__pill">CHAPTER 3 IN PROGRESS</span>
+                </div>
+
+                <ol class="rq-roadmap">
+                    <li class="rq-roadmap__item is-done" data-rq-reveal>
+                        <div class="rq-roadmap__node">
+                            <span class="rq-roadmap__dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="rq-roadmap__card">
+                            <div class="rq-roadmap__meta">
+                                <span class="rq-roadmap__date">SEP 2026</span>
+                                <span class="rq-roadmap__state">DONE</span>
+                            </div>
+                            <h3 class="rq-roadmap__title">CONCEPT &amp; TITLE</h3>
+                            <p class="rq-roadmap__text">
+                                Problem statement, objectives, and the USB-OTG LoRa mesh
+                                concept locked in the proposal.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="rq-roadmap__item is-done" data-rq-reveal>
+                        <div class="rq-roadmap__node">
+                            <span class="rq-roadmap__dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="rq-roadmap__card">
+                            <div class="rq-roadmap__meta">
+                                <span class="rq-roadmap__date">SEP&ndash;OCT 2026</span>
+                                <span class="rq-roadmap__state">DONE</span>
+                            </div>
+                            <h3 class="rq-roadmap__title">CHAPTERS 1&ndash;2</h3>
+                            <p class="rq-roadmap__text">
+                                Introduction, rationale, scope, and related literature
+                                cleared by the panel censor.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="rq-roadmap__item is-done" data-rq-reveal>
+                        <div class="rq-roadmap__node">
+                            <span class="rq-roadmap__dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="rq-roadmap__card">
+                            <div class="rq-roadmap__meta">
+                                <span class="rq-roadmap__date">OCT 2026</span>
+                                <span class="rq-roadmap__state">DONE</span>
+                            </div>
+                            <h3 class="rq-roadmap__title">PROTOTYPE v2.0</h3>
+                            <p class="rq-roadmap__text">
+                                Android app plus ESP32-S3 and SX1278 dongle: priority
+                                queue, SOS triage, and role controls.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="rq-roadmap__item is-ongoing" data-rq-reveal>
+                        <div class="rq-roadmap__node">
+                            <span class="rq-roadmap__dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="rq-roadmap__card">
+                            <div class="rq-roadmap__meta">
+                                <span class="rq-roadmap__date">NOV&ndash;DEC 2026</span>
+                                <span class="rq-roadmap__state">ONGOING</span>
+                            </div>
+                            <h3 class="rq-roadmap__title">CHAPTER 3 DOCUMENTATION</h3>
+                            <p class="rq-roadmap__text">
+                                Functional decomposition, workflow, use cases, interface,
+                                and database design are in progress.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="rq-roadmap__item is-planned" data-rq-reveal>
+                        <div class="rq-roadmap__node">
+                            <span class="rq-roadmap__dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="rq-roadmap__card">
+                            <div class="rq-roadmap__meta">
+                                <span class="rq-roadmap__date">DEC 4, 2026</span>
+                                <span class="rq-roadmap__state">PLANNED</span>
+                            </div>
+                            <h3 class="rq-roadmap__title">MANUSCRIPT FINALIZATION</h3>
+                            <p class="rq-roadmap__text">
+                                Chapter assembly, formatting, and binding before the
+                                defense window.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="rq-roadmap__item is-planned" data-rq-reveal>
+                        <div class="rq-roadmap__node">
+                            <span class="rq-roadmap__dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="rq-roadmap__card">
+                            <div class="rq-roadmap__meta">
+                                <span class="rq-roadmap__date">Expected: DEC 2026</span>
+                                <span class="rq-roadmap__state">PLANNED</span>
+                            </div>
+                            <h3 class="rq-roadmap__title">CAPSTONE 1 DEFENSE</h3>
+                            <p class="rq-roadmap__text">
+                                Expected in December; no schedule confirmed yet.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+
+                <p class="rq-status__note">
+                    Status reflects the project Gantt and repository tags as of
+                    November 2026.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===================== FAQ ===================== -->
+        <section class="rq-section rq-faq" id="faq" aria-labelledby="rqFaqTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqFaqTitle">FAQ</h2>
+                <p class="rq-section__label">FREQUENTLY ASKED QUESTIONS</p>
+
+                <div class="rq-faq__grid" data-rq-reveal>
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">What is ResQPlug?</h3>
+                        <p class="rq-faq__a">
+                            ResQPlug is a USB-OTG LoRa mesh that turns Android phones
+                            into off-grid transceivers for disaster response — messages
+                            hop device to device without cellular towers or internet.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">Does it need cell signal or internet?</h3>
+                        <p class="rq-faq__a">
+                            No. It runs entirely off-grid on 433 MHz LoRa. No SIM,
+                            no data plan, no monthly fees — just mesh hops between phones.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">What hardware does it use?</h3>
+                        <p class="rq-faq__a">
+                            An ESP32-S3 Supermini drives an SX1278 (Ra-02) LoRa
+                            transceiver over SPI, connected to the phone through a
+                            USB-OTG dongle.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">What radio settings does it use?</h3>
+                        <p class="rq-faq__a">
+                            433.05–434.79 MHz ISM (NTC MC No. 03-05-2007), 125 kHz
+                            bandwidth, SF7, coding rate 4/5, through a tuned IPEX antenna.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">Who can use the app?</h3>
+                        <p class="rq-faq__a">
+                            Three roles: Citizen (default), First Responder (unlocked by
+                            clearance code), and Commander (command authority for bulletins
+                            and evacuation orders).
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">How does SOS triage work?</h3>
+                        <p class="rq-faq__a">
+                            A citizen raises SOS in one tap, creating a ticket that moves
+                            OPEN → DISPATCHED → RESOLVED. Responders dispatch aid;
+                            commanders push bulletins and mesh silence.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">Is data saved offline?</h3>
+                        <p class="rq-faq__a">
+                            Yes. SQLite/Room is the source of truth on the device. Firestore
+                            only syncs nodes, messages, and incidents when connectivity returns.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">Does it use Bluetooth or Wi-Fi for mesh?</h3>
+                        <p class="rq-faq__a">
+                            No. Mesh transit uses 433 MHz LoRa only. Bluetooth and Wi-Fi
+                            are not used for the radio link; USB-OTG bridges phone to dongle.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">Can clearance codes be published?</h3>
+                        <p class="rq-faq__a">
+                            No. Clearance codes (RQP-*) are issued by the disaster office
+                            and must not be published or shared publicly.
+                        </p>
+                    </article>
+
+                    <article class="rq-faq__card">
+                        <h3 class="rq-faq__q">What does the priority queue do?</h3>
+                        <p class="rq-faq__a">
+                            SOS and evacuation traffic jump ahead of routine status updates,
+                            so critical calls never wait behind ordinary messages.
+                        </p>
+                    </article>
+                </div>
+
+                <p class="rq-faq__note">
+                    Answers reflect the ResQPlug prototype v2.0 design as of November 2026.
+                </p>
+            </div>
+        </section>
+        <!-- ===================== RESOURCES ===================== -->
+        <section class="rq-section rq-resources" id="resources" aria-labelledby="rqResourcesTitle">
+            <div class="container">
+                <h2 class="rq-section__title" id="rqResourcesTitle">RESOURCES</h2>
+                <p class="rq-section__label">PROJECT REFERENCES</p>
+
+                <div class="rq-resources__grid" data-rq-reveal>
+                    <article class="rq-resource__card">
+                        <div class="rq-resource__head">
+                            <span class="rq-resource__icon">[ GIT ]</span>
+                            <h3 class="rq-resource__title">GITHUB REPO</h3>
+                        </div>
+                        <p class="rq-resource__text">
+                            <a class="rq-btn rq-btn--cyan rq-btn--block"
+                               href="https://github.com/kekenbuangjog-cell/ResQplug"
+                               target="_blank" rel="noopener">https://github.com/kekenbuangjog-cell/ResQplug</a>
+                        </p>
+                    </article>
+
+                </div>
+                <p class="rq-resources__note">
+                    All links open in a new tab. Source materials reflect the ResQPlug
+                    prototype v2.0 as of November 2026.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="rq-footer">
+        <div class="container rq-footer__inner">
+            <span>UNIVERSITY OF CEBU BANILAD</span>
+            <span class="rq-footer__dot" aria-hidden="true">·</span>
+            <span>CAPSTONE 2026–2027</span>
+            <span class="rq-footer__dot" aria-hidden="true">·</span>
+            <span>FREISM - 4B</span>
+            <span class="rq-footer__copy">© 2026</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS (vendored locally) -->
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom modules (order matters: modules first, main last) -->
+    <script src="js/starfield.js" defer></script>
+    <script src="js/typing.js" defer></script>
+    <script src="js/scroll-reveal.js" defer></script>
+    <script src="js/main.js" defer></script>
+</body>
+</html>
