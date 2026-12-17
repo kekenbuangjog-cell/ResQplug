@@ -5,6 +5,7 @@ Giving Priority to Disaster Messages
 **Section:** IT-ELDROID1
 **Instructor:** Sir Roch Plando
 **Date:** October 13, 2026
+**Updated:** October 28, 2026 — added tasks 16–17 (chat bubble placement fix and verification)
 
 ## Members and Roles
 
@@ -37,6 +38,8 @@ Giving Priority to Disaster Messages
 | 13 | Maintain one audit record per member | Check the audit checklist; confirm each member has a filled audit record. | Tagontongan, Jay |
 | 14 | Keep all records in plain text | Review the audit records; confirm all findings are written in plain text with no screenshots. | Tagontongan, Jay |
 | 15 | Keep documentation organized and up to date | Review dates and entries; note anything missing and keep the document organized. | Tagontongan, Jay |
+| 16 | Fix chat bubble placement in message thread | Correct message ordering so sent and received bubbles alternate chronologically in the chat view instead of stacking by message source. | Vargas, Jaser |
+| 17 | Verify chat bubble alignment on both nodes | Send and receive messages between Node 1 and Node 2; confirm sent bubbles appear right, received appear left, in alternating conversation order. | Tagontongan, Jay |
 
 ## Notes
 

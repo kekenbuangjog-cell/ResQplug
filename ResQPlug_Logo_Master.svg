@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">ResQPlug Tactical Mesh R Logo</title>
+  <desc id="description">
+    A green pixel-inspired letter R with an emergency plus cutout, USB plug cutout, RF signal waves, circuit board traces, and grid texture inside a notched tactical square frame on a dark background.
+  </desc>
+
+  <defs>
+    <pattern id="techGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#2ECC71" stroke-width="0.75" stroke-opacity="0.16" />
+      <circle cx="0" cy="0" r="1.2" fill="#2ECC71" fill-opacity="0.28" />
+    </pattern>
+
+    <filter id="neonGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="#0A0A0A" />
+  <rect x="64" y="64" width="384" height="384" fill="#0F1C14" />
+  <rect x="64" y="64" width="384" height="384" fill="url(#techGrid)" />
+  <rect x="64" y="64" width="384" height="384" fill="none" stroke="#2ECC71" stroke-width="10" />
+
+  <rect x="188" y="416" width="8" height="8" fill="#0A0A0A" stroke="#2ECC71" stroke-width="2" />
+  <rect x="316" y="416" width="8" height="8" fill="#0A0A0A" stroke="#2ECC71" stroke-width="2" />
+
+  <g fill="#2ECC71" filter="url(#neonGlow)">
+    <path d="M308 156 H322 V164 H330 V172 H338 V186 H330 V174 H322 V166 H308 Z" />
+    <path d="M308 136 H330 V144 H342 V154 H352 V166 H360 V186 H352 V168 H344 V156 H332 V146 H308 Z" />
+    <path d="M308 116 H338 V124 H354 V134 H366 V146 H376 V162 H382 V186 H374 V164 H366 V150 H354 V138 H340 V128 H308 Z" />
+  </g>
+
+  <g filter="url(#neonGlow)">
+    <path fill="#2ECC71" fill-rule="evenodd" d="
+        M172 164
+        H292
+        V178
+        H310
+        V196
+        H326
+        V244
+        H310
+        V262
+        H292
+        V274
+        H310
+        V288
+        H326
+        V360
+        H282
+        V304
+        H264
+        V284
+        H232
+        V360
+        H172
+        Z
+
+        M232 204
+        V248
+        H284
+        V204
+        Z
+
+        M192 176
+        H202
+        V186
+        H212
+        V196
+        H202
+        V206
+        H192
+        V196
+        H182
+        V186
+        H192
+        Z
+
+        M190 314
+        H214
+        V328
+        H218
+        V352
+        H210
+        V360
+        H194
+        V352
+        H186
+        V328
+        H190
+        Z
+      " />
+
+    <rect x="195" y="319" width="4" height="5" fill="#2ECC71" />
+    <rect x="205" y="319" width="4" height="5" fill="#2ECC71" />
+    <rect x="198" y="360" width="8" height="12" fill="#2ECC71" />
+  </g>
+
+  <g stroke="#2ECC71" stroke-width="2" fill="none" stroke-linecap="round">
+    <circle cx="400" cy="378" r="2.5" fill="#2ECC71" />
+    <line x1="400" y1="380" x2="400" y2="394" />
+    <path d="M394 373 A8 8 0 0 0 394 383" />
+    <path d="M406 373 A8 8 0 0 1 406 383" />
+    <path d="M389 369 A14 14 0 0 0 389 387" />
+    <path d="M411 369 A14 14 0 0 1 411 387" />
+  </g>
+  <text x="400" y="406" fill="#2ECC71" fill-opacity="0.85" font-family="monospace, &#39;Courier New&#39;, Courier" font-size="10" font-weight="bold" text-anchor="middle">433 MHz</text>
+
+  <text x="256" y="426" fill="#2ECC71" font-family="monospace, &#39;Courier New&#39;, Courier" font-size="18" font-weight="bold" letter-spacing="2" text-anchor="middle">RESQPLUG</text>
+</svg>

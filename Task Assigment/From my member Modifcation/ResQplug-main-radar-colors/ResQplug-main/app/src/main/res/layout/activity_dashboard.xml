@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night Ops shell: header, fragment host, icon bottom navigation -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dashMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_black"
+    tools:context=".view.DashboardActivity">
+    <com.example.resqplug.view.widgets.StarfieldView
+        android:id="@+id/dashStarfield"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="8dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/tvDashTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:text="@string/dash_header_title"
+                    android:textSize="15sp"
+                    android:textColor="@color/alert_amber"
+                    android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvRoleChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:text="Citizen"
+            android:textSize="11sp"
+            android:textColor="@color/accent_green"
+            android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_chip">
+                    <TextView
+                        android:id="@+id/tvBatteryIcon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ibm_plex_sans"
+                        android:text="@string/dash_battery_icon"
+                        android:textSize="10sp"
+                        android:textColor="@color/text_gray" />
+                    <TextView
+                        android:id="@+id/tvBatteryPct"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        tools:text="85%"
+                        android:fontFamily="@font/ibm_plex_sans"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_white"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/btnExitSession"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:text="Exit"
+                    android:textSize="11sp"
+                    android:textColor="@color/alert_red"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/tvNodeId"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    tools:text="Node ID: #A12B (You)"
+                    android:fontFamily="@font/ibm_plex_mono"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_white" />
+                <TextView
+                    android:id="@+id/tvRfStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="RF: 915MHz ACTIVE"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:textSize="10sp"
+                    android:textColor="@color/text_gray" />
+            </LinearLayout>
+        </LinearLayout>
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/fragmentContainerView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:background="@drawable/bg_nav_bar"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/nav_dashboard"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_nav_item"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp">
+                <TextView
+                    android:id="@+id/tvNavDashboardIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableTop="@drawable/ic_nav_home"
+                    android:drawableTint="@color/alert_amber"
+                    android:textColor="@color/alert_amber" />
+                <TextView
+                    android:id="@+id/tvNavDashboardText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:text="Home"
+                    android:textSize="10sp"
+                    android:textColor="@color/alert_amber"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/nav_sos"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_nav_item"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp">
+                <TextView
+                    android:id="@+id/tvNavSosIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableTop="@drawable/ic_nav_alert"
+                    android:drawableTint="@color/alert_red"
+                    android:textColor="@color/alert_red" />
+                <TextView
+                    android:id="@+id/tvNavSosText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:text="SOS Hub"
+                    android:textSize="10sp"
+                    android:textColor="@color/text_gray"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/nav_messages"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_nav_item"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp">
+                <TextView
+                    android:id="@+id/tvNavMessagesIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableTop="@drawable/ic_nav_chat"
+                    android:drawableTint="@color/text_gray"
+                    android:textColor="@color/text_gray" />
+                <TextView
+                    android:id="@+id/tvNavMessagesText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:text="Messages"
+                    android:textSize="10sp"
+                    android:textColor="@color/text_gray"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/nav_settings"
+                android:layout_weight="1"
+                android:background="@drawable/pixel_nav_item"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp">
+                <TextView
+                    android:id="@+id/tvNavSettingsIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableTop="@drawable/ic_nav_settings"
+                    android:drawableTint="@color/text_gray"
+                    android:textColor="@color/text_gray" />
+                <TextView
+                    android:id="@+id/tvNavSettingsText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/ibm_plex_sans"
+                    android:text="Settings"
+                    android:textSize="10sp"
+                    android:textColor="@color/text_gray"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

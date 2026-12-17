@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog"
+    android:padding="24dp">
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:text="Verify your Gmail"
+        android:textSize="20sp"
+        android:textColor="@color/text_white"
+        android:textStyle="bold" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:text="Enter your Gmail address to authorize this session."
+        android:textSize="14sp"
+        android:textColor="@color/text_gray" />
+    <EditText
+        android:id="@+id/etPixelGmailInput"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_input"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:hint="juan.delacruz@gmail.com"
+        android:inputType="textEmailAddress"
+        android:maxLines="1"
+        android:textColor="@color/text_white"
+        android:textColorHint="@color/text_gray"
+        android:textSize="16sp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="20dp">
+        <Button
+            android:id="@+id/btnCancelGmail"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:background="@drawable/pixel_status_box"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Cancel"
+            android:textAllCaps="false"
+            android:textColor="@color/text_gray"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btnConfirmGmail"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:background="@drawable/btn_send_evac"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Verify"
+            android:textAllCaps="false"
+            android:textColor="@color/bg_navy"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp" />
+    </LinearLayout>
+</LinearLayout>

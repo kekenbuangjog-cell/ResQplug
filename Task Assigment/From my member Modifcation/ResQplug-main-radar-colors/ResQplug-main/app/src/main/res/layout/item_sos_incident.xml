@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SOS incident card -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/pixel_card_sos_alert"
+    android:layout_marginBottom="10dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/tvIncidentCitizen"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"
+            tools:text="MARIA SANTOS"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="15sp"
+            android:textColor="@color/alert_red"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvIncidentHop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="1 HOP"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="10sp"
+            android:textColor="@color/signal_cyan" />
+        <TextView
+            android:id="@+id/tvIncidentTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            tools:text="12:35"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="11sp"
+            android:textColor="@color/text_gray" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/tvIncidentId"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="0dp"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/ibm_plex_mono"
+        android:textColor="@color/text_gray"
+        android:textSize="12sp"
+        tools:text="ID 8E549C" />
+    <TextView
+        android:id="@+id/tvIncidentMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:lineSpacingExtra="2dp"
+        tools:text="Need emergency medical aid at Block 3. Flood water rising fast!"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="14sp"
+        android:textColor="@color/text_white" />
+    <TextView
+        android:id="@+id/tvIncidentLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:visibility="gone"
+        tools:text="1.2 KM away · updated 4 min ago"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="12sp"
+        android:textColor="@color/signal_cyan" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/tvIncidentStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/badge_triage_open"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            tools:text="OPEN - AWAITING AID"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="11sp"
+            android:textColor="@color/alert_red"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvIncidentResponderTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            tools:text="Resp: Capt. Reyes"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="11sp"
+            android:textColor="@color/text_gray" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="12dp">
+        <Button
+            android:id="@+id/btnIncidentTriage"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:background="@drawable/btn_send_evac"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Dispatch aid"
+            android:textColor="@color/bg_navy"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btnIncidentChat"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:background="@drawable/pixel_status_box"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Chat"
+            android:textColor="@color/accent_green"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <Button
+        android:id="@+id/btnIncidentMap"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@drawable/pixel_status_box"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="View coordinates"
+        android:textColor="@color/signal_cyan"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginTop="8dp" />
+</LinearLayout>

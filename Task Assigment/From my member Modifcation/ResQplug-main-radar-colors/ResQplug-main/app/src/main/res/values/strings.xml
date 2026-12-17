@@ -1,0 +1,66 @@
+<resources>
+    <string name="app_name">ResQPlug</string>
+
+    <!-- Splash Strings -->
+    <string name="splash_searching">Searching for ResQPlug device…</string>
+    <string name="splash_connecting">Connecting to ResQPlug device…</string>
+    <string name="splash_connected">ResQPlug connected · mesh ready</string>
+    <string name="splash_device_id">Device ID: %1$s</string>
+
+    <!-- Dashboard Compose & Actions -->
+    <string name="dash_compose_hint">Type message...</string>
+    <string name="dash_send">Send</string>
+    <string name="dash_btn_sos">SOS</string>
+    <string name="dash_btn_status">Status</string>
+    <string name="dash_btn_evac">Evac</string>
+
+    <!-- Dashboard Screen -->
+    <string name="dash_header_title">ResQPlug</string>
+    <string name="dash_battery_icon">Battery</string>
+    <string name="dash_battery_pct">%1$d%%</string>
+    <string name="dash_node_id">Node ID: %1$s (You)</string>
+    <string name="dash_rf_status">RF: 915 MHz active</string>
+    <string name="dash_sos_button">Send SOS</string>
+    <string name="dash_section_bulletin">Latest official bulletin</string>
+    <string name="dash_bulletin_source">Brgy Banilad Rescue Command</string>
+    <string name="dash_bulletin_text">Evacuation center open at Banilad Gym.\nMedical team on standby at Sector 2.</string>
+    <string name="dash_bulletin_updated">Updated: 12 mins ago</string>
+    <string name="dash_section_mesh">Local mesh health</string>
+    <string name="dash_mesh_active">Nodes in range: %1$d reachable</string>
+    <string name="dash_mesh_nearest">Nearest link: %1$d dBm (%2$s)</string>
+    <string name="dash_mesh_farthest">Farthest reach: %1$d hops (~%2$.1f km)</string>
+    <string name="dash_nav_dashboard">Home</string>
+    <string name="dash_nav_messages">Messages</string>
+    <string name="dash_nav_settings">Settings</string>
+
+    <!-- Name Dialog -->
+    <string name="dialog_connected_title">ResQPlug connected</string>
+    <string name="dialog_connected_msg">You are connected to ResQplug.</string>
+    <string name="dialog_name_label">Enter your name:</string>
+    <string name="dialog_name_hint">Your name…</string>
+    <string name="dialog_ok">OK</string>
+
+    <!-- Settings Strings -->
+    <string name="settings_title">System configuration</string>
+    <string name="settings_node_info">Node identity</string>
+    <string name="settings_node_name">Callsign / Name: %1$s</string>
+    <string name="settings_device_id">Dongle UID: %1$s</string>
+    <string name="settings_rf_config">LoRa radio parameters</string>
+    <string name="settings_frequency">Frequency: 915.00 MHz (ISM)</string>
+    <string name="settings_tx_power">Tx Power: +20 dBm (Max)</string>
+    <string name="settings_bandwidth">Bandwidth: 125 kHz / SF7 / CR 4/5</string>
+    <string name="settings_usb_diag">Hardware diagnostics</string>
+    <string name="settings_usb_status">USB-OTG Status: LINKED (115200 Baud)</string>
+    <string name="settings_mesh_status">Mesh Routing: Dynamic Hop Active</string>
+    <!-- Comms / Messenger Style Strings -->
+    <string name="msg_header_title">Mesh messages</string>
+    <string name="msg_active_section">People nearby on the mesh</string>
+    <string name="msg_conversations_section">CONVERSATIONS &amp; CHANNELS</string>
+    <string name="msg_public_broadcast_title">Public mesh broadcast</string>
+    <string name="msg_public_broadcast_desc">Open radio net · All nodes in range</string>
+    <string name="msg_active_count">%1$d online</string>
+    <string name="msg_you_tag">You</string>
+    <string name="msg_hop_single">1 hop</string>
+    <string name="msg_hops_multi">%1$d hops</string>
+    <string name="msg_search_hint">Filter mesh contacts…</string>
+</resources>

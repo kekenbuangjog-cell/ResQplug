@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_dialog"
+        android:padding="22dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/tvSosPopupBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_chip"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:text="SOS alert"
+                android:textSize="12sp"
+                android:textColor="@color/alert_red"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/tvSosPopupWho"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            tools:text="Maria Santos · ID 8E549C"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="20sp"
+            android:textColor="@color/text_white"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvSosPopupMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="2dp"
+            tools:text="Need medical aid. Flood water rising."
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="15sp"
+            android:textColor="@color/text_white" />
+        <TextView
+            android:id="@+id/tvSosPopupDistance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            tools:text="450 m away"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="14sp"
+            android:textColor="@color/alert_amber"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvSosPopupHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            tools:text="If it is safe, go to them or alert a responder."
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="13sp"
+            android:textColor="@color/text_gray" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp">
+            <Button
+                android:id="@+id/btnSosPopupDismiss"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:background="@drawable/pixel_status_box"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Dismiss"
+                android:textAllCaps="false"
+                android:textColor="@color/text_gray"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_weight="1" />
+            <Button
+                android:id="@+id/btnSosPopupPrimary"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:background="@drawable/btn_send_evac"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="View coordinates"
+                android:textAllCaps="false"
+                android:textColor="@color/bg_navy"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

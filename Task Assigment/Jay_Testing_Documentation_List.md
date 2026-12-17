@@ -31,6 +31,7 @@ Tick a row only when that check is actually completed and recorded.
 | 2.2 | App still logs in | Log in; note whether login works as before | Login worked as before | ✅ |
 | 2.3 | All four tabs still work | Open Dashboard, SOS Hub, Messages, Settings; note each | All four tabs opened and worked | ✅ |
 | 2.4 | App behaves the same as before | Use the app briefly; note any changes in behavior | No change in behavior observed during the check | ✅ |
+| 2.5 | Chat bubbles alternate left and right | Send and receive messages in a chat; note whether sent bubbles appear right and received appear left in alternating order | Sent/received bubbles alternate chronologically after the message-ordering fix | 🟡 |
 
 ---
 

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Connect screen -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_black"
+    tools:context=".view.MainActivity">
+    <com.example.resqplug.view.widgets.StarfieldView
+        android:id="@+id/starfieldView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:padding="24dp">
+        <ImageView
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:src="@drawable/ic_logo"
+            android:contentDescription="ResQPlug logo" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:text="ResQPlug"
+            android:textSize="32sp"
+            android:textColor="@color/text_white"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:text="Emergency network that works without signal"
+            android:textSize="14sp"
+            android:textColor="@color/text_gray" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_chip"
+            android:layout_marginTop="36dp">
+            <TextView
+                android:id="@+id/tvEmoticon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:text="●"
+                android:textSize="12sp"
+                android:textColor="@color/alert_amber"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvSearchingStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:text="@string/splash_searching"
+                android:textSize="13sp"
+                android:textColor="@color/accent_green"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/tvDeviceId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:visibility="gone"
+            android:fontFamily="@font/ibm_plex_mono"
+            android:textSize="12sp"
+            android:textColor="@color/signal_cyan" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_gravity="bottom"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="32dp">
+        <Button
+            android:id="@+id/btnConnectBluetooth"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="@drawable/btn_send_evac"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Connect Bluetooth device"
+            android:textColor="@color/bg_navy"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <Button
+            android:id="@+id/btnTestOverride"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/pixel_status_box"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Enter test code"
+            android:textColor="@color/text_gray"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginTop="10dp" />
+    </LinearLayout>
+</FrameLayout>

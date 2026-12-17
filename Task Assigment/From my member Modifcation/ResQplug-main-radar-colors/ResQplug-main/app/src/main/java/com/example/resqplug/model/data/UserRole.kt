@@ -1,0 +1,19 @@
+package com.example.resqplug.model.data
+enum class UserRole(val displayName: String, val badgeText: String) {
+    CITIZEN("Citizen", "Citizen"),
+    RESPONDER("First Responder", "Responder"),
+    COMMANDER("Barangay Commander", "Commander");
+
+    companion object {
+        const val CODE_RESPONDER = "RQP-RESCUE-2026"
+        const val CODE_COMMANDER = "RQP-CMD-2026"
+
+        fun verifyCode(code: String): UserRole? {
+            return when (code.trim().uppercase()) {
+                CODE_RESPONDER -> RESPONDER
+                CODE_COMMANDER -> COMMANDER
+                else -> null
+            }
+        }
+    }
+}

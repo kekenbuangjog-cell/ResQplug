@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="start"
+    android:paddingStart="12dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="48dp"
+    android:paddingBottom="4dp">
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bubble_received"
+        android:maxWidth="300dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/tvDot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:text="●"
+                android:textSize="8sp"
+                android:textColor="@color/signal_cyan" />
+            <TextView
+                android:id="@+id/tvSender"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                tools:text="Maria · ID 8E549C"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:textSize="13sp"
+                android:textColor="@color/signal_cyan"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvReceivedRoleBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/badge_role_responder"
+                tools:text="Responder"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:textSize="10sp"
+                android:textColor="@color/alert_amber"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/tvMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:lineSpacingExtra="2dp"
+            tools:text="We are on our way. Stay where you are."
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="15sp"
+            android:textColor="@color/text_white" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/tvTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="12:34"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:textSize="11sp"
+                android:textColor="@color/text_gray" />
+            <TextView
+                android:id="@+id/tvReceivedPriority"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                tools:text="Status"
+                android:fontFamily="@font/ibm_plex_sans"
+                android:textSize="11sp"
+                android:textColor="@color/accent_green"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

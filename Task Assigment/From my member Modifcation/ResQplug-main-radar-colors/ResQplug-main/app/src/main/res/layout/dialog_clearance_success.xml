@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog"
+    android:padding="24dp">
+    <TextView
+        android:id="@+id/tvClearanceHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:text="Clearance granted"
+        android:textSize="20sp"
+        android:textColor="@color/text_white"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tvClearanceBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_chip"
+        android:layout_gravity="center_horizontal"
+        tools:text="Responder"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="13sp"
+        android:textColor="@color/alert_amber"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tvClearanceDesc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:lineSpacingExtra="2dp"
+        tools:text="Field triage and dispatch are now active on your device."
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="14sp"
+        android:textColor="@color/text_gray" />
+    <Button
+        android:id="@+id/btnClearanceOk"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/btn_send_evac"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Continue"
+        android:textAllCaps="false"
+        android:textColor="@color/bg_navy"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:layout_marginTop="22dp" />
+</LinearLayout>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night Ops palette. Color NAMES are unchanged so every screen picks up the new look. -->
+<resources>
+    <!-- Base -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Surfaces -->
+    <color name="bg_black">#FF0D1117</color>
+    <color name="bg_navy">#FF161B22</color>
+    <color name="border_dark">#FF2A313C</color>
+    <color name="bg_gradient_top">#FF131B26</color>
+    <color name="bg_gradient_bottom">#FF0B0F14</color>
+    <!-- Radar / marker palette: SOS red, responder orange, evacuation yellow, status green -->
+    <color name="radar_sos">#FFE5383B</color>
+    <color name="radar_responder">#FFFF8A00</color>
+    <color name="radar_evac">#FFFFD60A</color>
+    <color name="radar_status">#FF3FB950</color>
+    <color name="grid_line">#FF1B232D</color>
+
+    <!-- Text -->
+    <color name="text_white">#FFE6EDF3</color>
+    <color name="text_gray">#FF9BA7B4</color>
+
+    <!-- Accent / status -->
+    <color name="accent_green">#FF3FB950</color>
+    <color name="accent_green_alt">#FF3FB950</color>
+    <color name="alert_red">#FFE5383B</color>
+    <color name="alert_amber">#FFFFB020</color>
+    <color name="status_ok">#FF3FB950</color>
+    <color name="signal_cyan">#FF58A6FF</color>
+    <color name="packet_green">#FF3FB950</color>
+</resources>

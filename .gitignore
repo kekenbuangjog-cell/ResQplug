@@ -15,3 +15,8 @@
 local.properties
 
 dist/
+
+# Large binaries kept out of git (repo size)
+*.mp4
+Task Assigment/Capstone Chapters/
+build/

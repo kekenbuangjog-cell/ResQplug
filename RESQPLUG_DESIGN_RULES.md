@@ -4,6 +4,11 @@
 > **This document is the single source of truth** for all visual and design rules
 > in the ResQPlug Android application. Every rule is derived from the existing
 > `res/` folder contents and the full `DESIGN_STYLE_GUIDE.md`.
+>
+> **Official emblem exception:** `ResQPlug_Logo_Master.svg` is the approved detailed
+> logo for manuscripts, presentations, posters, and videos. Its glow, opacity,
+> rounded RF strokes, and `#0F1C14` panel are logo-only and must not be copied
+> into Android UI.
 
 ---
 

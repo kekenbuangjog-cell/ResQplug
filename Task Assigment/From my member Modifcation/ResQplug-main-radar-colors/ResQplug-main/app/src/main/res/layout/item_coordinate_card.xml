@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One person: name, message, exact coordinates, distance, direction -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/pixel_card"
+    android:layout_marginBottom="12dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/tvCoordName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"
+            tools:text="Maria Santos"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="16sp"
+            android:textColor="@color/text_white"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvCoordStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_chip"
+            tools:text="Open"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="11sp"
+            android:textColor="@color/alert_red"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/tvCoordId"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="0dp"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/ibm_plex_mono"
+        android:textColor="@color/text_gray"
+        android:textSize="12sp"
+        tools:text="ID 8E549C" />
+    <TextView
+        android:id="@+id/tvCoordMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:lineSpacingExtra="2dp"
+        tools:text="Need medical aid. Flood water rising."
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="14sp"
+        android:textColor="@color/text_white" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:text="Latitude, longitude"
+        android:textSize="11sp"
+        android:textColor="@color/text_gray" />
+    <TextView
+        android:id="@+id/tvCoordDecimal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        tools:text="10.315700, 123.885400"
+        android:fontFamily="@font/ibm_plex_mono"
+        android:textSize="20sp"
+        android:textColor="@color/alert_amber"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tvCoordDms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        tools:text="10°18'56.5&quot;N 123°53'07.4&quot;E"
+        android:fontFamily="@font/ibm_plex_mono"
+        android:textSize="12sp"
+        android:textColor="@color/text_gray" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/tvCoordDistance"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            tools:text="450 M away · head NW (315°)"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:textSize="14sp"
+            android:textColor="@color/text_white"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvCoordArrow"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:text="↑"
+            android:textSize="30sp"
+            android:textColor="@color/alert_amber"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/tvCoordVertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        tools:text="About 6 m above you (±14 m)"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="13sp"
+        android:textColor="@color/signal_cyan" />
+    <TextView
+        android:id="@+id/tvCoordAge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        tools:text="Position updated 4 min ago"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:textSize="12sp"
+        android:textColor="@color/text_gray" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="14dp">
+        <Button
+            android:id="@+id/btnCoordCopy"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:background="@drawable/pixel_status_box"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Copy"
+            android:textColor="@color/accent_green"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btnCoordShare"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:background="@drawable/btn_send_evac"
+            android:fontFamily="@font/ibm_plex_sans"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Share"
+            android:textColor="@color/bg_navy"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <Button
+        android:id="@+id/btnCoordFind"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:background="@drawable/pixel_status_box"
+        android:fontFamily="@font/ibm_plex_sans"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Find phone (last 50 m)"
+        android:textAllCaps="false"
+        android:textColor="@color/signal_cyan"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginTop="10dp"
+        android:visibility="gone" />
+</LinearLayout>
