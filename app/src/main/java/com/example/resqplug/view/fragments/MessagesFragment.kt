@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.resqplug.view.DashboardActivity
 import com.example.resqplug.R
+import com.example.resqplug.model.data.ChatMessage
 import com.example.resqplug.model.data.MeshNode
 import com.example.resqplug.model.data.Priority
 import com.example.resqplug.presenter.MessagesContract
@@ -43,6 +44,7 @@ class MessagesFragment : Fragment(), MessagesContract.View {
     private var activeChatDialog: Dialog? = null
     private var dialogMessageAdapter: MessageAdapter? = null
     private var dialogApplyPriorityTheme: ((Priority) -> Unit)? = null
+    private var lastShown: List<ChatMessage>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -255,6 +257,7 @@ class MessagesFragment : Fragment(), MessagesContract.View {
             activeChatDialog = null
             dialogMessageAdapter = null
             dialogApplyPriorityTheme = null
+            lastShown = null
             presenter.onChatClosed()
         }
 
@@ -283,11 +286,35 @@ class MessagesFragment : Fragment(), MessagesContract.View {
     private fun refreshOpenChatDialog() {
         val adapter = dialogMessageAdapter ?: return
         val dialog = activeChatDialog ?: return
-        val msgs = presenter.getFilteredMessages()
-        adapter.updateMessages(msgs)
         val rv = dialog.findViewById<RecyclerView>(R.id.rvDialogMessages)
-        if (msgs.isNotEmpty()) {
-            rv.scrollToPosition(msgs.size - 1)
+        val lm = rv.layoutManager as? LinearLayoutManager
+
+        // Was the user already sitting at the bottom BEFORE the list updates?
+        // findLastVisibleItemPosition is compared against the OLD item count (pre-update).
+        val oldCount = adapter.itemCount
+        val wasAtBottom = if (oldCount == 0) {
+            true
+        } else {
+            lm == null || lm.findLastVisibleItemPosition() >= oldCount - 1
+        }
+
+        val msgs = presenter.getFilteredMessages()
+        val changed = msgs != lastShown
+        val newBottom = msgs.lastOrNull()
+        val atNewBottom = newBottom != null && newBottom.id != lastShown?.lastOrNull()?.id
+        lastShown = msgs
+        if (changed) {
+            adapter.updateMessages(msgs)
+        }
+
+        if (atNewBottom && msgs.isNotEmpty()) {
+            // Own chat send: always snap down (WhatsApp-style).
+            // Incoming/system message: only snap if the user was already at the bottom;
+            // otherwise keep their reading position untouched.
+            val isOwnChatSend = newBottom?.isSent == true && newBottom.isSystem != true
+            if (isOwnChatSend || wasAtBottom) {
+                rv.scrollToPosition(msgs.size - 1)
+            }
         }
     }
 

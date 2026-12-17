@@ -197,6 +197,43 @@ object HardwareBridge {
         }
     }
 
+    // Line-start markers the dongle firmware prints over SerialBT (verified in resqplug_unified_node.ino).
+    // If a newline is lost on the SPP link, two lines arrive merged into one; the parser would then
+    // read the second line's bytes as id/text (garbled messages with phantom ids). Split them apart.
+    private val FRAME_MARKERS = listOf(
+        "[RX:RSSI:",
+        "[BEACON_TX]:",
+        "[RELAY_TX]:",
+        "[ACK:",
+        "[LORA_STATUS",
+        "[ACTUAL_LED:",
+        "[STATUS:",
+        "[RESQPLUG_ID:",
+        "[USB -> LORA]:",
+        "[USB_RAW]:"
+    )
+
+    private fun splitMergedFrames(packet: String): List<String> {
+        val cuts = mutableListOf<Int>()
+        for (marker in FRAME_MARKERS) {
+            var idx = packet.indexOf(marker)
+            while (idx > 0) {
+                cuts.add(idx)
+                idx = packet.indexOf(marker, idx + 1)
+            }
+        }
+        if (cuts.isEmpty()) return listOf(packet)
+        cuts.sort()
+        val segments = mutableListOf<String>()
+        var start = 0
+        for (cut in cuts) {
+            segments.add(packet.substring(start, cut))
+            start = cut
+        }
+        segments.add(packet.substring(start))
+        return segments.filter { it.isNotBlank() }
+    }
+
     private fun dispatchPacket(packet: String) {
         if (packet.contains("|LORA:OFFLINE") || packet.contains("[LORA_STATUS:OFFLINE]")) {
             isLoraOnline = false
@@ -204,11 +241,17 @@ object HardwareBridge {
             isLoraOnline = true
         }
         Log.d(TAG, "RX Packet: $packet")
-        for (listener in packetListeners) {
-            try {
-                listener(packet)
-            } catch (e: Exception) {
-                Log.e(TAG, "Error in packet listener", e)
+        val segments = splitMergedFrames(packet)
+        if (segments.size > 1) {
+            Log.w(TAG, "Split merged frame into ${segments.size} segments: $packet")
+        }
+        for (segment in segments) {
+            for (listener in packetListeners) {
+                try {
+                    listener(segment)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error in packet listener", e)
+                }
             }
         }
     }

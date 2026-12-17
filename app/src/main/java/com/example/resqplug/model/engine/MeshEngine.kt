@@ -1,5 +1,7 @@
 package com.example.resqplug.model.engine
 import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.example.resqplug.model.transport.HardwareBridge
 import com.example.resqplug.model.data.ChatMessage
@@ -20,6 +22,9 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
+// SX1278 FIFO holds 128 bytes — longer radio packets silently corrupt on air (firmware format frozen).
+private const val LORA_MAX_PACKET_BYTES = 120
+
 class MeshEngine(private val onTick: () -> Unit) {
 
     private val db = FirebaseFirestore.getInstance()
@@ -30,8 +35,17 @@ class MeshEngine(private val onTick: () -> Unit) {
 
     // Local-first radio peer directory and message deduplication
     private val localLoraNodes = ConcurrentHashMap<String, MeshNode>()
+    // Dongle hardware beacons ([BCN:POD-*|ResQPlug-POD-*|...]) are NOT users — captured here
+    // and merged into their paired phone's node in rebuildMergedNodes() instead of shown separately.
+    private val localDongleBeacons = ConcurrentHashMap<String, MeshNode>()
     private val seenMessageIds = SeenCache()
-    private val radioPacketListener = { packet: String -> handleInboundRadioPacket(packet) }
+
+    // Radio packets arrive on the Bluetooth reader thread; marshal to the main thread so all
+    // mutations of `messages` (radio, Firestore listener, sendMessage) happen on one thread.
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val radioPacketListener: (String) -> Unit = { packet ->
+        mainHandler.post { handleInboundRadioPacket(packet) }
+    }
 
     private var devicesListener: ListenerRegistration? = null
     private var messagesListener: ListenerRegistration? = null
@@ -195,6 +209,43 @@ class MeshEngine(private val onTick: () -> Unit) {
             }
         }
 
+        // 3. Overlay paired-dongle beacons onto their owner phone (matched via the cloud's
+        //    dongleId / connectedDongle fields). The dongle is transport, not a user: it must
+        //    never appear as its own node. Unmatched dongles are dropped entirely.
+        if (localDongleBeacons.isNotEmpty()) {
+            val ownerByDongleId = mutableMapOf<String, String>()
+            val ownerByDongleName = mutableMapOf<String, String>()
+            for (doc in cachedDeviceDocuments) {
+                val docNodeId = doc.getString("nodeId") ?: doc.id
+                doc.getString("dongleId")?.takeIf { it.isNotEmpty() && !it.startsWith("NONE") }?.let {
+                    ownerByDongleId[it] = docNodeId
+                }
+                doc.getString("connectedDongle")?.takeIf { it.isNotEmpty() && !it.startsWith("NONE") }?.let {
+                    ownerByDongleName[it] = docNodeId
+                }
+            }
+
+            for ((dongleKey, dongleNode) in localDongleBeacons) {
+                val ownerId = ownerByDongleId[dongleKey]
+                    ?: ownerByDongleName[dongleNode.name]
+                    ?: continue // unknown owner: never render the dongle as its own node
+                if (ownerId == userNode.id) continue // own dongle already represented by userNode
+
+                val isStale = (now - dongleNode.lastSeenMs) > staleThresholdMs
+                val online = !isStale
+                val existing = peerMap[ownerId]
+                if (existing != null && online) {
+                    peerMap[ownerId] = existing.copy(
+                        isOnline = true,
+                        hops = dongleNode.hops,
+                        rssi = dongleNode.rssi,
+                        transport = if (existing.isOnline) "HYBRID" else "LORA",
+                        lastSeenMs = maxOf(dongleNode.lastSeenMs, existing.lastSeenMs)
+                    )
+                }
+            }
+        }
+
         nodes.clear()
         nodes.addAll(peerMap.values)
         onTick()
@@ -207,7 +258,7 @@ class MeshEngine(private val onTick: () -> Unit) {
             when (packet) {
                 is ParsedPacket.Beacon -> {
                     if (packet.id != userNode.id && packet.id.isNotEmpty()) {
-                        localLoraNodes[packet.id] = MeshNode(
+                        val node = MeshNode(
                             id = packet.id,
                             name = packet.name,
                             color = getNodeColorForRole(packet.role),
@@ -219,6 +270,17 @@ class MeshEngine(private val onTick: () -> Unit) {
                             transport = "LORA",
                             lastSeenMs = System.currentTimeMillis()
                         )
+                        // Dongle = firmware beacon only: name is always "ResQPlug-<dongleId>"
+                        // and its id is a POD-* hardware id, never a phone's RQP-NODE-* id.
+                        // The id guard keeps a user who names themselves "ResQPlug-..." visible.
+                        val isDongleBeacon = packet.name.startsWith("ResQPlug-", ignoreCase = true) &&
+                            !packet.id.startsWith("RQP-NODE", ignoreCase = true)
+                        if (isDongleBeacon) {
+                            // Paired-dongle hardware beacon: park it for owner-merge, never a peer.
+                            localDongleBeacons[packet.id] = node
+                        } else {
+                            localLoraNodes[packet.id] = node
+                        }
                         rebuildMergedNodes()
                     }
                 }
@@ -328,6 +390,10 @@ class MeshEngine(private val onTick: () -> Unit) {
     private fun listenToMeshMessages() {
         messagesListener = MessageRepository.listen(
             onSnapshot = { documents ->
+                // Preserve original local arrival/send times: re-stamping with the server
+                // clock on every snapshot shuffles sort order and makes the "bottom"
+                // message change identity, which yanked the chat view to the bottom.
+                val existingTimes = messages.associate { it.id to it.receivedAtMs }
                 val msgList = mutableListOf<ChatMessage>()
                 for (doc in documents) {
                     val msgId = doc.id
@@ -346,6 +412,7 @@ class MeshEngine(private val onTick: () -> Unit) {
                     val timestampStr = doc.getString("timeStr")
                         ?: doc.getTimestamp("createdAt")?.let { formatTimestamp(it) }
                         ?: "--:--"
+                    val createdAtMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: System.currentTimeMillis()
 
                     val isSent = (senderId == userNode.id || (senderId.isEmpty() && senderName.equals(userNode.name, ignoreCase = true)))
 
@@ -365,7 +432,8 @@ class MeshEngine(private val onTick: () -> Unit) {
                             senderId = senderId,
                             channel = channel,
                             recipientId = recipientId,
-                            recipientName = recipientName
+                            recipientName = recipientName,
+                            receivedAtMs = existingTimes[msgId] ?: createdAtMs
                         )
                     )
                 }
@@ -375,6 +443,7 @@ class MeshEngine(private val onTick: () -> Unit) {
                 messages.clear()
                 messages.addAll(msgList)
                 messages.addAll(localOnly)
+                messages.sortBy { it.receivedAtMs }
                 onTick()
             },
             onError = { error ->
@@ -457,6 +526,36 @@ class MeshEngine(private val onTick: () -> Unit) {
             }
     }
 
+    // Truncates on a code-point boundary so multi-byte emoji are never split mid-character.
+    private fun truncateUtf8(s: String, maxBytes: Int): String {
+        if (maxBytes <= 0) return ""
+        if (s.toByteArray(Charsets.UTF_8).size <= maxBytes) return s
+        val budget = if (maxBytes > 3) maxBytes - 3 else maxBytes
+        val sb = StringBuilder()
+        var used = 0
+        var i = 0
+        while (i < s.length) {
+            val cp = s.codePointAt(i)
+            val b = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8).size
+            if (used + b > budget) break
+            sb.appendCodePoint(cp)
+            used += b
+            i += Character.charCount(cp)
+        }
+        if (maxBytes > 3) sb.append('…')
+        return sb.toString()
+    }
+
+    // Offline presence: each phone announces its own identity over LoRa so a paired
+    // user is visible to others without internet and without sending a chat message.
+    // Mirrors the firmware BCN format; receivers classify it as a real peer (RQP-NODE id).
+    fun sendPresenceBeacon() {
+        val id = userNode.id
+        if (id.isEmpty() || id == "UNKNOWN") return
+        val safeName = userNode.name.replace(Regex("[|\\[\\]]"), "").ifEmpty { "Node" }
+        HardwareBridge.sendLoraPacket("[BCN:$id|$safeName|${userNode.role.name}|1]")
+    }
+
     fun sendMessage(
         text: String,
         priority: Priority,
@@ -465,6 +564,9 @@ class MeshEngine(private val onTick: () -> Unit) {
         recipientName: String? = null
     ): ChatMessage {
         val senderDisplayName = if (userNode.name.isNotEmpty()) userNode.name else "You"
+        // Packet-safe name only: '|', '[', ']' shift parsed fields on the receiving node and
+        // break the firmware relay's hop-field surgery.
+        val safeName = senderDisplayName.replace(Regex("[|\\[\\]]"), "").ifEmpty { "You" }
         val timeStr = getCurrentTime()
         val msgId = "msg_${System.currentTimeMillis()}_${userNode.id.takeLast(4)}"
 
@@ -489,12 +591,15 @@ class MeshEngine(private val onTick: () -> Unit) {
         messages.add(localMsg)
         onTick()
 
-        // 0. Format and transmit over live LoRa radio via HardwareBridge
-        val loraPacket = if (priority == Priority.SOS) {
-            "[SOS:$msgId|${userNode.id}|$senderDisplayName|1|$text]"
+        // 0. Format and transmit over live LoRa radio via HardwareBridge.
+        // Keep the packet within the 120-byte budget; the Firestore copy below keeps the full text.
+        val prefix = if (priority == Priority.SOS) {
+            "[SOS:$msgId|${userNode.id}|$safeName|1|"
         } else {
-            "[MSG:$msgId|${userNode.id}|$senderDisplayName|${priority.name}|1|$text]"
+            "[MSG:$msgId|${userNode.id}|$safeName|${priority.name}|1|"
         }
+        val maxTextBytes = LORA_MAX_PACKET_BYTES - prefix.toByteArray(Charsets.UTF_8).size - 1 // closing ']'
+        val loraPacket = prefix + truncateUtf8(text, maxTextBytes) + "]"
         HardwareBridge.sendLoraPacket(loraPacket)
 
         // 1. Write to Firestore mesh_messages

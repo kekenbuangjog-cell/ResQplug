@@ -12,7 +12,8 @@ data class ChatMessage(
     val senderId: String = "",
     val channel: String = "BROADCAST",
     val recipientId: String? = null,
-    val recipientName: String? = null
+    val recipientName: String? = null,
+    val receivedAtMs: Long = System.currentTimeMillis()
 )
 
 enum class Priority { SOS, EVAC, STATUS, BULLETIN }

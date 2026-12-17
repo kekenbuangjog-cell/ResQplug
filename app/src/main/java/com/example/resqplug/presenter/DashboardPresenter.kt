@@ -186,10 +186,13 @@ class DashboardPresenter(
         stopHeartbeatLoop()
         heartbeatJob = presenterScope.launch {
             while (isActive) {
-                delay(30_000L)
                 if (isHardwareConnected() && nodeId.isNotEmpty() && nodeId != "UNKNOWN") {
                     DeviceRepository.heartbeat(nodeId)
+                    // Radio presence beacon: keeps this user visible on other phones
+                    // even with no internet and before any chat message is sent.
+                    meshEngine.sendPresenceBeacon()
                 }
+                delay(30_000L)
             }
         }
     }

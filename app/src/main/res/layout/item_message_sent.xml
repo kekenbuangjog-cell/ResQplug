@@ -48,6 +48,18 @@
 
         </LinearLayout>
 
+        <!-- Sender Node ID — hardware identity, cannot be faked -->
+        <TextView
+            android:id="@+id/tvSentNodeId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:fontFamily="monospace"
+            android:textColor="@color/text_gray"
+            android:textSize="6sp"
+            android:visibility="gone"
+            tools:text="UID: A7F3K9Q2" />
+
         <!-- Message text -->
         <TextView
             android:id="@+id/tvMessage"

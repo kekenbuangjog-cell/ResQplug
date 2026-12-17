@@ -67,6 +67,7 @@ class MessageAdapter(private var messages: List<ChatMessage>) :
     class SentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvPriority: TextView = itemView.findViewById(R.id.tvPriority)
         private val tvSentRoleBadge: TextView = itemView.findViewById(R.id.tvSentRoleBadge)
+        private val tvSentNodeId: TextView = itemView.findViewById(R.id.tvSentNodeId)
         private val tvMessage: TextView = itemView.findViewById(R.id.tvMessage)
         private val tvTime: TextView = itemView.findViewById(R.id.tvTime)
         private val tvSentSender: TextView = itemView.findViewById(R.id.tvSentSender)
@@ -82,6 +83,13 @@ class MessageAdapter(private var messages: List<ChatMessage>) :
                 "YOU"
             }
 
+            if (msg.senderId.isNotEmpty()) {
+                tvSentNodeId.text = "UID: ${msg.senderId}"
+                tvSentNodeId.visibility = View.VISIBLE
+            } else {
+                tvSentNodeId.visibility = View.GONE
+            }
+
             // Role Badge Binding
             bindRoleBadge(tvSentRoleBadge, msg.role)
         }
@@ -91,6 +99,7 @@ class MessageAdapter(private var messages: List<ChatMessage>) :
         private val tvDot: TextView = itemView.findViewById(R.id.tvDot)
         private val tvSender: TextView = itemView.findViewById(R.id.tvSender)
         private val tvReceivedRoleBadge: TextView = itemView.findViewById(R.id.tvReceivedRoleBadge)
+        private val tvNodeId: TextView = itemView.findViewById(R.id.tvNodeId)
         private val tvMessage: TextView = itemView.findViewById(R.id.tvMessage)
         private val tvTime: TextView = itemView.findViewById(R.id.tvTime)
 
@@ -100,6 +109,13 @@ class MessageAdapter(private var messages: List<ChatMessage>) :
             tvSender.setTextColor(msg.nodeColor)
             tvMessage.text = "\"${msg.text}\""
             tvTime.text = msg.timestamp
+
+            if (msg.senderId.isNotEmpty()) {
+                tvNodeId.text = "UID: ${msg.senderId}"
+                tvNodeId.visibility = View.VISIBLE
+            } else {
+                tvNodeId.visibility = View.GONE
+            }
 
             // Role Badge Binding
             bindRoleBadge(tvReceivedRoleBadge, msg.role)
